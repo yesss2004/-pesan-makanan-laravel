@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Menu;
+use Illuminate\Http\Request;
+
+class MenuController extends Controller
+{
+    public function index(Request $request)
+    {
+        $categories = Category::orderBy('name')->get();
+        $menus = Menu::with('category')
+            ->where('is_available', true)
+            ->when($request->category, fn($q, $slug) =>
+                $q->whereHas('category', fn($c) => $c->where('slug', $slug))
+            )
+            ->when($request->search, fn($q, $term) =>
+                $q->where('name', 'like', "%{$term}%")
+            )
+            ->latest()
+            ->get();
+
+        return view('customer.index', compact('categories', 'menus'));
+    }
+}
