@@ -305,12 +305,12 @@
                     <p class="hero-desc" id="heroDesc">{{ $featured['description'] }}</p>
 
                     <div class="hero-actions">
-                        <form id="heroOrderForm" action="{{ $featured['add_url'] }}" method="POST" style="margin:0;">
+                        <form id="heroOrderForm" action="{{ $featured['add_url'] }}" method="POST" style="margin:0; display:flex; gap:16px; flex-wrap:wrap; align-items:center;">
                             @csrf
                             <input type="hidden" name="quantity" value="1">
-                            <button type="submit" class="btn-order">Order Now</button>
+                            <button type="submit" name="redirect_to" value="cart" class="btn-explore">Masukkan ke Keranjang</button>
+                            <button type="submit" name="redirect_to" value="checkout" class="btn-order">Pesan Sekarang</button>
                         </form>
-                        <a href="#menu-list" class="btn-explore">Explore More</a>
                     </div>
                 </div>
             </div>
