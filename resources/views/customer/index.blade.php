@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Beranda')
 
@@ -93,26 +93,44 @@
     .lc .add:hover{transform:translateY(-1px)}
     .empty { padding:40px 20px; text-align:center; color:var(--color-ink-soft); background:var(--color-surface); border:1px solid var(--color-line); border-radius:20px; }
     @media (max-width: 1100px) {
-        .hero { height:auto; padding:20px 20px 0; }
-        .hero-title { position:static; font-size:96px; white-space:normal; margin-bottom:10px; }
-        .hero-shot { position:relative; left:auto; top:auto; width:min(420px,100%); height:auto; aspect-ratio:1; margin:0 auto; display:block; }
-        .hero-badge { left:auto; right:10%; top:220px; }
-        .hero-info { position:static; width:auto; margin-top:20px; }
-        .hero-cta { position:static; align-items:flex-start; margin-top:16px; }
-        .arrow { top:360px; }
-        .menu-grid { grid-template-columns:repeat(2,1fr); }
+        .hero { height:auto; padding:20px 24px 0; max-width:100%; }
+        .hero-title { position:static; font-size:96px; white-space:normal; margin-bottom:10px; line-height:1; }
+        .hero-shot { position:relative; left:auto; top:auto; width:min(420px,78vw); height:auto; aspect-ratio:1; margin:0 auto; display:block; }
+        .hero-badge { left:auto; right:12%; top:210px; width:120px; height:120px; }
+        .hero-info { position:static; width:auto; max-width:520px; margin-top:24px; }
+        .hero-cta { position:static; align-items:flex-start; margin-top:18px; }
+        .hero-cta form { align-items:flex-start !important; }
+        .arrow { top:340px; width:54px; height:54px; }
+        .arrow.prev { left:16px; } .arrow.next { right:16px; }
+        .menu-wrap { padding:40px 24px 48px; }
+        .menu-grid { grid-template-columns:repeat(2,1fr); gap:20px; }
         .menu-grid > :nth-child(n) { margin-top:0; }
-        .menu-head h2 { font-size:48px; }
+        .menu-head h2 { font-size:52px; }
     }
     @media (max-width: 700px) {
-        .hero-title { font-size:64px; }
-        .hero-badge { width:100px; height:100px; top:180px; right:5%; }
-        .hero-badge span { font-size:16px; }
-        .arrow { width:48px; height:48px; top:280px; }
-        .arrow.prev{left:10px;} .arrow.next{right:10px;}
-        .menu-wrap { padding:32px 20px 40px; }
-        .menu-grid { grid-template-columns:1fr; }
-        .band { font-size:20px; }
+        .hero { padding:16px 16px 0; }
+        .hero-title { font-size:58px; margin-bottom:8px; }
+        .hero-shot { width:min(320px,82vw); border-width:8px; }
+        .hero-badge { width:96px; height:96px; top:150px; right:4%; }
+        .hero-badge span { font-size:15px; max-width:72px; }
+        .hero-info .name { font-size:24px; }
+        .hero-info .price { font-size:24px; }
+        .hero-info .desc { font-size:14px; min-height:0; }
+        .hero-cta, .hero-cta form { width:100%; align-items:stretch !important; }
+        .btn-pill { width:100%; }
+        .arrow { width:46px; height:46px; top:250px; font-size:26px; }
+        .arrow.prev{left:6px;} .arrow.next{right:6px;}
+        .bands { height:120px; }
+        .band { font-size:20px; height:56px; gap:18px; }
+        .menu-wrap { padding:28px 16px 40px; }
+        .menu-head { margin-bottom:24px; gap:14px; }
+        .menu-head-left { gap:10px; flex-wrap:wrap; }
+        .menu-head h2 { font-size:42px; }
+        .menu-count { font-size:12px; }
+        .pills { width:100%; overflow-x:auto; flex-wrap:nowrap; white-space:nowrap; padding-bottom:4px; -webkit-overflow-scrolling:touch; }
+        .pills::-webkit-scrollbar{display:none}
+        .menu-grid { grid-template-columns:1fr; gap:20px; }
+        .lc .ph { height:210px; }
     }
 </style>
 @endpush
@@ -130,14 +148,14 @@
     @endif
     <div class="hero-badge"><span id="heroBadge">{{ $featured['badge'] ?? 'Enak!' }}</span></div>
     @if($items->count() > 1)
-        <button class="arrow prev" id="heroPrev" type="button" aria-label="Produk sebelumnya">‹</button>
-        <button class="arrow next" id="heroNext" type="button" aria-label="Produk berikutnya">›</button>
+        <button class="arrow prev" id="heroPrev" type="button" aria-label="Produk sebelumnya">â€¹</button>
+        <button class="arrow next" id="heroNext" type="button" aria-label="Produk berikutnya">â€º</button>
     @endif
     <div class="hero-info">
         <p class="name" id="heroName">{{ $featured['name'] ?? 'Menu Dapur Cerita' }}</p>
         <p class="price" id="heroPrice">{{ $featured['price_formatted'] ?? '' }}</p>
         <p class="desc" id="heroDesc">{{ $featured['description'] ?? 'Pilih menu favoritmu.' }}</p>
-        <p class="rating"><span class="stars">★★★★★</span> 4.8/5 · Favorit pelanggan</p>
+        <p class="rating"><span class="stars">â˜…â˜…â˜…â˜…â˜…</span> 4.8/5 Â· Favorit pelanggan</p>
     </div>
     <div class="hero-cta">
         @if($featured)
@@ -152,8 +170,8 @@
 </section>
 
 <div class="bands" aria-hidden="true">
-    <div class="band" style="top:36px;transform:rotate(2.6deg);background:var(--color-yellow);color:var(--color-ink)"><span>Gurih</span><i>✶</i><span>Renyah</span><i>✶</i><span>Lumer</span><i>✶</i><span>Hangat</span><i>✶</i><span>Pedas &amp; Gurih</span><i>✶</i><span>Street Food</span><i>✶</i><span>Gurih</span><i>✶</i><span>Renyah</span></div>
-    <div class="band" style="top:44px;transform:rotate(-2.6deg);background:var(--color-ink);color:var(--color-surface)"><span>Risol</span><i style="color:var(--color-yellow)">✶</i><span>Dimsum</span><i style="color:var(--color-yellow)">✶</i><span>Chikuwa</span><i style="color:var(--color-yellow)">✶</i><span>Jajanan Kekinian</span><i style="color:var(--color-yellow)">✶</i><span>Dibuat Segar</span><i style="color:var(--color-yellow)">✶</i><span>Risol</span><i style="color:var(--color-yellow)">✶</i><span>Dimsum</span></div>
+    <div class="band" style="top:36px;transform:rotate(2.6deg);background:var(--color-yellow);color:var(--color-ink)"><span>Gurih</span><i>âœ¶</i><span>Renyah</span><i>âœ¶</i><span>Lumer</span><i>âœ¶</i><span>Hangat</span><i>âœ¶</i><span>Pedas &amp; Gurih</span><i>âœ¶</i><span>Street Food</span><i>âœ¶</i><span>Gurih</span><i>âœ¶</i><span>Renyah</span></div>
+    <div class="band" style="top:44px;transform:rotate(-2.6deg);background:var(--color-ink);color:var(--color-surface)"><span>Risol</span><i style="color:var(--color-yellow)">âœ¶</i><span>Dimsum</span><i style="color:var(--color-yellow)">âœ¶</i><span>Chikuwa</span><i style="color:var(--color-yellow)">âœ¶</i><span>Jajanan Kekinian</span><i style="color:var(--color-yellow)">âœ¶</i><span>Dibuat Segar</span><i style="color:var(--color-yellow)">âœ¶</i><span>Risol</span><i style="color:var(--color-yellow)">âœ¶</i><span>Dimsum</span></div>
 </div>
 
 <section class="menu-wrap" id="menu-list">
@@ -185,7 +203,7 @@
                             @endif
                         </div>
                         <span class="st"><b>{{ $item['badge'] }}</b></span>
-                        <p class="rt">★★★★★</p>
+                        <p class="rt">â˜…â˜…â˜…â˜…â˜…</p>
                         <h3>{{ $item['name'] }}</h3>
                         <p class="d">{{ \Illuminate\Support\Str::limit($item['description'], 90) }}</p>
                         <div class="b">
@@ -249,3 +267,4 @@
 })();
 </script>
 @endpush
+

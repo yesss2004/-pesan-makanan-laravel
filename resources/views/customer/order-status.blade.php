@@ -1,19 +1,42 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 @section('title', 'Status Pesanan')
 @push('styles')
 <style>
 .c{width:min(1200px,calc(100% - 48px));margin:0 auto;padding:12px 0 72px}
-.hero{display:flex;justify-content:space-between;align-items:center;gap:24px;background:var(--color-yellow-soft);border-radius:24px;padding:32px;margin:20px 0}.hero h1{font:800 44px/1.15 var(--font-display);letter-spacing:-.035em;margin:6px 0}.eta{text-align:right;white-space:nowrap}.eta b{display:block;font:800 48px/1.1 var(--font-display);color:var(--color-olive-dark)}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:24px;background:var(--color-yellow-soft);border-radius:24px;padding:32px;margin:20px 0}.hero h1{font:800 44px/1.15 var(--font-display);letter-spacing:-.035em;margin:6px 0;overflow-wrap:anywhere}.eta{text-align:right;white-space:nowrap;flex:none}.eta b{display:block;font:800 48px/1.1 var(--font-display);color:var(--color-olive-dark)}
 .box{background:var(--color-surface);border:1px solid var(--color-line);border-radius:24px;padding:28px}
-.track{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:20px;padding:28px 12px;list-style:none}
-.st{position:relative;text-align:center;font-size:14px;font-weight:600;padding:0 8px}.st:before{content:"";position:absolute;top:21px;right:50%;width:100%;height:4px;background:var(--color-line)}.st:first-child:before{display:none}.st i{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin:0 auto 12px;border-radius:50%;background:var(--color-surface);border:2px solid var(--color-line);font-style:normal}.st small{display:block;font-weight:400;font-size:12px;color:var(--color-ink-soft);margin-top:2px}.st.done:before,.st.now:before{background:var(--color-olive)}.st.done i{background:var(--color-olive);border-color:var(--color-olive);color:var(--color-surface)}.st.now i{background:var(--color-yellow);border-color:var(--color-ink);box-shadow:0 0 0 6px var(--color-yellow-soft)}.st.cancel i{background:#fbf3f2;border-color:#a4332a;color:#a4332a}
-.cols{display:grid;grid-template-columns:1fr 420px;gap:20px;align-items:start}
+.track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:20px;padding:28px 12px;list-style:none}
+.st{position:relative;text-align:center;font-size:14px;font-weight:600;padding:0 8px;min-width:0}.st:before{content:"";position:absolute;top:21px;right:50%;width:100%;height:4px;background:var(--color-line)}.st:first-child:before{display:none}.st i{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin:0 auto 12px;border-radius:50%;background:var(--color-surface);border:2px solid var(--color-line);font-style:normal}.st small{display:block;font-weight:400;font-size:12px;color:var(--color-ink-soft);margin-top:2px;overflow-wrap:anywhere}.st.done:before,.st.now:before{background:var(--color-olive)}.st.done i{background:var(--color-olive);border-color:var(--color-olive);color:var(--color-surface)}.st.now i{background:var(--color-yellow);border-color:var(--color-ink);box-shadow:0 0 0 6px var(--color-yellow-soft)}.st.cancel i{background:#fbf3f2;border-color:#a4332a;color:#a4332a}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;align-items:start}
 h2{font:800 22px/1.3 var(--font-display);margin-bottom:16px}
-.m{display:flex;justify-content:space-between;gap:16px;font-size:14px;padding:8px 0}.m span:first-child{color:var(--color-ink-soft)}
-.it{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--color-line);font-size:14px}.it img,.it .ph{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#efe9e3}.it .ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:#a79d94}.it small{display:block;color:var(--color-ink-soft)}
+.m{display:flex;justify-content:space-between;gap:16px;font-size:14px;padding:8px 0}.m span:first-child{color:var(--color-ink-soft);flex:none}.m span:last-child,.m b{text-align:right;overflow-wrap:anywhere}
+.it{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--color-line);font-size:14px}.it img,.it .ph{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#efe9e3}.it .ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:#a79d94}.it small{display:block;color:var(--color-ink-soft)}.it b{overflow-wrap:anywhere}
 .act{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}.act a{flex:1;text-align:center;padding:15px;border-radius:999px;font-weight:700;font-size:14px;border:1.5px solid var(--color-ink);color:var(--color-ink);text-decoration:none;min-width:140px}.act a.main{background:var(--color-ink);color:var(--color-surface)}
-@media (max-width: 1000px){.cols{grid-template-columns:1fr}.track{grid-template-columns:1fr;gap:8px}.st{text-align:left;display:flex;gap:12px;align-items:flex-start;padding:8px 0}.st:before{display:none}.st i{margin:0;flex:none}}
-@media (max-width: 700px){.c{width:min(1200px,calc(100% - 40px))}.hero{flex-direction:column;align-items:flex-start}.eta{text-align:left}.hero h1{font-size:34px}}
+@media (max-width: 1000px){
+  .cols{grid-template-columns:1fr}
+  .track{grid-template-columns:1fr;gap:4px;padding:20px}
+  .st{text-align:left;display:flex;gap:12px;align-items:flex-start;padding:8px 0}
+  .st:before{display:none}
+  .st i{margin:0;flex:none;width:40px;height:40px}
+  .st span,.st {font-size:14px}
+}
+@media (max-width: 700px){
+  .c{width:min(1200px,calc(100% - 32px));padding:8px 0 48px}
+  .hero{flex-direction:column;align-items:flex-start;padding:24px 20px}
+  .eta{text-align:left;white-space:normal}
+  .eta b{font-size:38px}
+  .hero h1{font-size:32px}
+  .box{padding:20px;border-radius:20px}
+  .m{flex-direction:column;gap:4px}
+  .m span:last-child,.m b{text-align:left}
+}
+@media (max-width: 420px){
+  .it{grid-template-columns:48px minmax(0,1fr);grid-template-areas:"img name" "price price"}
+  .it img,.it .ph{grid-area:img;width:48px;height:48px}
+  .it > div{grid-area:name}
+  .it > b:last-child{grid-area:price;padding-left:60px}
+  .act a{min-width:100%}
+}
 </style>
 @endpush
 @section('content')

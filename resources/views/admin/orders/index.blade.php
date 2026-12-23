@@ -1,18 +1,19 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 @section('title', 'Kelola Pesanan')
 @push('styles')
 <style>
 h1{font:800 40px/1.2 var(--font-display);letter-spacing:-.035em;color:var(--color-ink)}.sub{font-size:14px;color:var(--color-ink-soft);margin:6px 0 24px}
 .card{background:var(--color-surface);border:1px solid var(--color-line);border-radius:12px;overflow:hidden;margin-bottom:24px}
-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}th,td{padding:14px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--color-line)}th{font-size:12px;font-weight:700;color:var(--color-ink-soft);background:#f9fafb}tbody tr:last-child td{border-bottom:0}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;min-width:980px;border-collapse:collapse;font-size:13px}th,td{padding:14px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--color-line)}th{font-size:12px;font-weight:700;color:var(--color-ink-soft);background:#f9fafb;white-space:nowrap}tbody tr:last-child td{border-bottom:0}
 td small{display:block;color:var(--color-ink-soft);font-size:12px;margin-top:2px}
-.pill{display:inline-block;min-width:96px;padding:5px 10px;text-align:center;border-radius:999px;font-size:12px;font-weight:700}.baru{background:var(--admin-warn-soft);color:var(--admin-warn)}.disiapkan{background:var(--admin-primary-soft);color:var(--admin-primary)}.diantar{background:var(--admin-move-soft);color:var(--admin-move)}.selesai{background:var(--admin-success-soft);color:var(--admin-success)}.ditolak{background:var(--admin-danger-soft);color:var(--admin-danger)}
+.pill{display:inline-block;min-width:96px;padding:5px 10px;text-align:center;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}.baru{background:var(--admin-warn-soft);color:var(--admin-warn)}.disiapkan{background:var(--admin-primary-soft);color:var(--admin-primary)}.diantar{background:var(--admin-move-soft);color:var(--admin-move)}.selesai{background:var(--admin-success-soft);color:var(--admin-success)}.ditolak{background:var(--admin-danger-soft);color:var(--admin-danger)}
 .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-select.status{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--color-line);background:#fff;font:500 13px var(--font-body)}
-.save{height:40px;padding:0 14px;border-radius:8px;border:0;background:var(--admin-primary);color:#fff;font-size:12px;font-weight:700}
+select.status{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--color-line);background:#fff;font:500 13px var(--font-body);min-width:140px}
+.save{min-height:40px;padding:0 14px;border-radius:8px;border:0;background:var(--admin-primary);color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
 .note{margin-top:6px;font-size:12px;color:#92400e;background:#fffbeb;display:inline-block;padding:4px 8px;border-radius:8px}
 .err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:14px 16px;margin-bottom:18px}.err ul{margin:8px 0 0;padding-left:18px}
-@media (max-width: 1100px){table{display:block;overflow:auto}}
+@media (max-width: 640px){h1{font-size:32px}}
 </style>
 @endpush
 @section('content')
@@ -24,6 +25,7 @@ select.status{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid 
 @endif
 
 <div class="card">
+    <div class="table-wrap">
     <table>
         <thead><tr><th>Pesanan</th><th>Pelanggan</th><th>Item</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead>
         <tbody>
@@ -60,5 +62,6 @@ select.status{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid 
             @endforelse
         </tbody>
     </table>
+    </div>
 </div>
 @endsection

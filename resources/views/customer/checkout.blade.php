@@ -1,11 +1,11 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 @section('title', 'Checkout')
 @push('styles')
 <style>
 .c{width:min(1200px,calc(100% - 48px));margin:0 auto;padding:12px 0 72px}
-.steps{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;color:var(--color-ink-soft);margin:20px 0 24px;flex-wrap:wrap}.steps span{display:flex;align-items:center;gap:8px}.steps i{font-style:normal;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--color-ink-soft);display:flex;align-items:center;justify-content:center;font-size:13px}.steps .on{color:var(--color-ink)}.steps .on i{background:var(--color-ink);border-color:var(--color-ink);color:var(--color-surface)}.steps .ok i{background:var(--color-olive);border-color:var(--color-olive);color:var(--color-surface)}.steps hr{width:56px;border:0;border-top:1.5px solid var(--color-line)}
+.steps{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;color:var(--color-ink-soft);margin:20px 0 24px;flex-wrap:wrap}.steps span{display:flex;align-items:center;gap:8px}.steps i{font-style:normal;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--color-ink-soft);display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}.steps .on{color:var(--color-ink)}.steps .on i{background:var(--color-ink);border-color:var(--color-ink);color:var(--color-surface)}.steps .ok i{background:var(--color-olive);border-color:var(--color-olive);color:var(--color-surface)}.steps hr{width:56px;border:0;border-top:1.5px solid var(--color-line);flex:none}
 h1.page-title{font:800 60px/1.1 var(--font-display);letter-spacing:-.04em;color:var(--color-olive);margin-bottom:24px}
-.grid{display:grid;grid-template-columns:1fr 400px;gap:28px;align-items:start}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:start}
 .card{background:var(--color-surface);border:1px solid var(--color-line);border-radius:24px;padding:28px;margin-bottom:20px}
 h2{font:800 22px/1.3 var(--font-display);margin-bottom:18px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -13,15 +13,29 @@ label.f{display:block;font-size:14px;font-weight:600}label.f input,label.f selec
 label.f input:focus,label.f select:focus,label.f textarea:focus{outline:3px solid var(--color-yellow);outline-offset:1px;border-color:#d8cfc6}
 .help{display:block;margin-top:6px;font-weight:400;font-size:13px;color:var(--color-ink-soft)}
 .field-error{margin-top:6px;color:#a4332a;font-size:13px;font-weight:600}
-.choice{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:12px;margin-bottom:18px}
-.opt{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:14px;border:1.5px solid var(--color-line);cursor:pointer}.opt input{flex:none;margin-top:4px;width:18px;height:18px;accent-color:var(--color-ink)}.opt b{display:block;font-size:15px}.opt small{font-size:13px;color:var(--color-ink-soft);display:block;line-height:1.4}.opt:has(input:checked){border-color:var(--color-ink);background:var(--color-yellow-soft)}
-.s{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--color-line);font-size:14px}.s img,.s .ph{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#efe9e3}.s .ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:#a79d94}.s small{display:block;color:var(--color-ink-soft)}
-.total{display:flex;justify-content:space-between;align-items:center;padding-top:16px}.total b{font:800 32px/1.2 var(--font-display)}
+.choice{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;margin-bottom:18px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:14px;border:1.5px solid var(--color-line);cursor:pointer;min-width:0}.opt input{flex:none;margin-top:4px;width:18px;height:18px;accent-color:var(--color-ink)}.opt b{display:block;font-size:15px}.opt small{font-size:13px;color:var(--color-ink-soft);display:block;line-height:1.4}.opt:has(input:checked){border-color:var(--color-ink);background:var(--color-yellow-soft)}
+.s{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--color-line);font-size:14px}.s img,.s .ph{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#efe9e3}.s .ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:#a79d94}.s small{display:block;color:var(--color-ink-soft)}.s b{overflow-wrap:anywhere}
+.total{display:flex;justify-content:space-between;align-items:center;padding-top:16px;gap:12px}.total b{font:800 32px/1.2 var(--font-display);text-align:right}
 .paybtn{width:100%;margin-top:20px;padding:18px;border:0;border-radius:999px;background:var(--color-ink);color:var(--color-surface);font-weight:700;font-size:16px;cursor:pointer}.paybtn:hover{opacity:.92}
 .hint{text-align:center;margin-top:12px;font-size:13px;color:var(--color-ink-soft)}
 .errors-box{background:#fbf3f2;border:1px solid #f0ddda;color:#8a4b42;border-radius:16px;padding:14px 16px;margin-bottom:18px}.errors-box ul{margin:8px 0 0;padding-left:18px}
-@media (max-width: 1000px){.grid{grid-template-columns:1fr}}
-@media (max-width: 700px){.c{width:min(1200px,calc(100% - 40px))}h1.page-title{font-size:42px}.two{grid-template-columns:1fr}.choice{grid-template-columns:1fr!important}}
+@media (max-width: 1000px){.grid{grid-template-columns:1fr}.card[style*="margin-bottom:0"]{order:2}}
+@media (max-width: 700px){
+  .c{width:min(1200px,calc(100% - 32px));padding:8px 0 48px}
+  .steps{gap:8px;font-size:13px;margin:14px 0 18px}.steps hr{width:24px}
+  h1.page-title{font-size:40px;margin-bottom:18px}
+  .card{padding:20px;border-radius:20px}
+  .two{grid-template-columns:1fr}
+  .choice{grid-template-columns:1fr !important}
+  .total b{font-size:28px}
+}
+@media (max-width: 420px){
+  .s{grid-template-columns:48px minmax(0,1fr);grid-template-areas:"img name" "price price"}
+  .s img,.s .ph{grid-area:img;width:48px;height:48px}
+  .s > div{grid-area:name}
+  .s > b:last-child{grid-area:price;padding-left:62px}
+}
 </style>
 @endpush
 @section('content')
@@ -91,7 +105,7 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{outline:3px soli
         </div>
 
         <aside class="card" style="margin-bottom:0">
-            <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin-bottom:6px">Pesananmu</h2><a href="{{ route('cart.index') }}" style="font-size:14px;font-weight:600;color:var(--color-olive-dark)">Ubah</a></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="margin-bottom:6px">Pesananmu</h2><a href="{{ route('cart.index') }}" style="font-size:14px;font-weight:600;color:var(--color-olive-dark)">Ubah</a></div>
             @foreach($cart as $item)
                 @php $img = $resolveImage($item['image'] ?? null); @endphp
                 <div class="s">

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -22,7 +22,7 @@
         .as{width:240px;min-height:100vh;display:flex;flex-direction:column;padding:24px 16px;background:var(--color-surface);border-right:1px solid var(--color-line);color:var(--color-ink)}
         .as .brand{display:flex;align-items:center;gap:10px;margin-bottom:32px}.as .brand img{width:40px;height:40px;border-radius:50%;object-fit:cover}.as .brand b{font:800 20px/1.2 var(--font-display);letter-spacing:-.04em;white-space:nowrap}
         .as nav{display:flex;flex-direction:column;gap:8px}
-        .as .nav-link{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;color:var(--color-ink-soft)}
+        .as .nav-link{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;color:var(--color-ink-soft);gap:10px}
         .as .nav-link:hover{background:#f9fafb}
         .as .nav-link.active{background:var(--admin-primary-soft);color:var(--admin-primary)}
         .as .badge{font-style:normal;min-width:22px;height:22px;border-radius:999px;background:var(--admin-primary);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
@@ -31,7 +31,20 @@
         .flash{padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:14px}
         .flash-success{background:#ecfdf3;color:#166534;border:1px solid #bbf7d0}
         .flash-error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
-        @media (max-width: 900px){.shell{grid-template-columns:1fr}.as{width:auto;min-height:auto;border-right:0;border-bottom:1px solid var(--color-line)}.main{padding:20px}}
+        @media (max-width: 900px){
+          .shell{grid-template-columns:1fr;min-height:auto}
+          .as{width:auto;min-height:auto;border-right:0;border-bottom:1px solid var(--color-line);padding:16px}
+          .as .brand{margin-bottom:16px}
+          .as nav{flex-direction:row;flex-wrap:wrap;gap:8px}
+          .as .nav-link{height:42px;padding:0 14px}
+          .as .out{margin-top:12px;width:auto;min-width:120px}
+          .main{padding:20px 16px}
+        }
+        @media (max-width: 520px){
+          .as nav{overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+          .as .nav-link{flex:none}
+          .main{padding:16px 14px}
+        }
     </style>
     @stack('styles')
 </head>

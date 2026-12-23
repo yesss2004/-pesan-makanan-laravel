@@ -1,26 +1,28 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 @section('title', 'Kelola Menu')
 @push('styles')
 <style>
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:16px;flex-wrap:wrap}h1{font:800 40px/1.2 var(--font-display);letter-spacing:-.035em;color:var(--color-ink)}.head p{font-size:14px;color:var(--color-ink-soft)}
-.add{height:48px;padding:0 24px;border-radius:8px;border:0;background:var(--admin-primary);color:#fff;font-size:14px;font-weight:700}
+.add{min-height:48px;padding:10px 24px;border-radius:8px;border:0;background:var(--admin-primary);color:#fff;font-size:14px;font-weight:700}
 .card{background:var(--color-surface);border:1px solid var(--color-line);border-radius:12px;overflow:hidden;margin-bottom:24px}
 .form-grid{display:none;grid-template-columns:1fr 1fr;gap:16px;padding:24px}.form-grid.open{display:grid}
 .form-grid label{font-size:13px;font-weight:600;display:block}
 .form-grid input,.form-grid select,.form-grid textarea{display:block;width:100%;min-height:48px;margin-top:8px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--color-line);background:var(--color-field);font:400 14px var(--font-body);color:var(--color-ink)}
 .form-grid textarea{min-height:90px;resize:vertical}
 .form-grid .full{grid-column:1/-1}
-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}th,td{padding:14px 16px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--color-line)}th{font-size:12px;font-weight:700;color:var(--color-ink-soft);background:#f9fafb}tbody tr:last-child td{border-bottom:0}
-.prod{display:flex;align-items:center;gap:10px}.prod img,.thumb-fallback{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#f3f4f6}.thumb-fallback{display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:10px}
-.price{width:100%;max-width:120px;height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--color-line);font:600 13px var(--font-body);color:var(--color-ink);background:#fff}
-.stat{width:100%;max-width:110px;height:40px;border-radius:8px;border:0;background:var(--admin-success-soft);color:var(--admin-success);font-size:12px;font-weight:700}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;min-width:860px;border-collapse:collapse;font-size:13px}th,td{padding:14px 16px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--color-line)}th{font-size:12px;font-weight:700;color:var(--color-ink-soft);background:#f9fafb;white-space:nowrap}tbody tr:last-child td{border-bottom:0}
+.prod{display:flex;align-items:center;gap:10px;min-width:220px}.prod img,.thumb-fallback{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#f3f4f6}.thumb-fallback{display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:10px}
+.price{width:100%;max-width:120px;min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--color-line);font:600 13px var(--font-body);color:var(--color-ink);background:#fff}
+.stat{width:100%;max-width:110px;min-height:40px;border-radius:8px;border:0;background:var(--admin-success-soft);color:var(--admin-success);font-size:12px;font-weight:700}
 .stat.off{background:#e5e7eb;color:#6b7280}
-.del{min-width:84px;height:40px;padding:0 12px;border-radius:8px;border:1px solid #fecaca;background:#fff;color:var(--admin-danger);font-size:12px;font-weight:700}
-.save{min-width:84px;height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--color-line);background:#fff;color:var(--color-ink);font-size:12px;font-weight:700}
+.del{min-width:84px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #fecaca;background:#fff;color:var(--admin-danger);font-size:12px;font-weight:700}
+.save{min-width:84px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--color-line);background:#fff;color:var(--color-ink);font-size:12px;font-weight:700}
 .inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:14px 16px;margin-bottom:18px}.err ul{margin:8px 0 0;padding-left:18px}
 .check{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:14px}.check input{width:16px;height:16px}
-@media (max-width: 1000px){.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto} table{display:block;overflow:auto}}
+@media (max-width: 1000px){.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
+@media (max-width: 640px){h1{font-size:32px}.form-grid{padding:16px}.head .add{width:100%}}
 </style>
 @endpush
 @section('content')
@@ -60,6 +62,7 @@ table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}th,t
 </div>
 
 <div class="card">
+    <div class="table-wrap">
     <table>
         <thead><tr><th>Menu</th><th>Kategori</th><th>Harga (Rp)</th><th>Status</th><th>Aksi</th></tr></thead>
         <tbody>
@@ -113,6 +116,7 @@ table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}th,t
             @endforelse
         </tbody>
     </table>
+    </div>
 </div>
 @endsection
 @push('scripts')

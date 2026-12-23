@@ -13,6 +13,7 @@
 .remember{display:flex;align-items:center;gap:10px;margin:6px 0 22px;font-size:14px;color:var(--color-ink-soft)}.remember input{width:16px;height:16px;accent-color:#C9A89A}
 .btn{width:100%;padding:14px 20px;border-radius:999px;border:0;background:var(--color-ink);color:#fff;font-size:15px;font-weight:600;cursor:pointer}.btn:hover{opacity:.92}
 .note{margin-top:18px;font-size:13px;color:var(--color-ink-soft);line-height:1.7;text-align:center}
+@media (max-width: 640px){.auth-page{padding:28px 0 16px}.auth-card{padding:24px 20px;border-radius:22px}.auth-title{font-size:28px}}
 </style>
 @endpush
 @section('content')
