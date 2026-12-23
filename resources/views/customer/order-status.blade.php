@@ -1,139 +1,123 @@
 @extends('layouts.app')
-
 @section('title', 'Status Pesanan')
-
 @push('styles')
 <style>
-    .page { padding: 32px 0 24px; }
-    .page-head { margin-bottom: 24px; }
-    .kicker { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 8px; }
-    .title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; color: var(--ink); margin-bottom: 8px; }
-    .sub { color: var(--ink-muted); }
-    .status-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 24px; align-items: start; }
-    .panel { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 24px; box-shadow: var(--shadow-soft); }
-    .panel-title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.6rem; margin-bottom: 18px; color: var(--ink); }
-    .status-badge { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 18px; }
-    .status-pending { background: #fbf4e8; color: #9a7a3f; }
-    .status-cooking { background: #f2f6fb; color: #5f7696; }
-    .status-ready { background: #eef6f1; color: #567a65; }
-    .status-completed { background: #edf3ee; color: #4f6f5b; }
-    .status-cancelled { background: #fbf3f2; color: #9a4a42; }
-    .meta-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #efeae5; font-size: 0.92rem; }
-    .meta-row:last-child { border-bottom: none; }
-    .meta-label { color: var(--ink-muted); }
-    .meta-value { color: var(--ink); font-weight: 500; text-align: right; }
-    .item { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #efeae5; }
-    .item:last-of-type { border-bottom: none; }
-    .item-name { font-weight: 600; color: var(--ink); margin-bottom: 4px; }
-    .item-meta { font-size: 0.84rem; color: var(--ink-muted); }
-    .item-note { margin-top: 6px; font-size: 0.8rem; color: #8a6a5d; }
-    .item-price { font-weight: 600; color: var(--ink); white-space: nowrap; }
-    .total-row { display: flex; justify-content: space-between; gap: 12px; padding-top: 16px; margin-top: 8px; border-top: 1px solid #ece7e1; font-weight: 700; color: var(--ink); font-size: 1.05rem; }
-    .btn-link { display: inline-block; margin-top: 18px; padding: 12px 20px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); text-decoration: none; font-size: 0.88rem; font-weight: 600; }
-    @media (max-width: 900px) { .status-grid { grid-template-columns: 1fr; } }
+.c{width:min(1200px,calc(100% - 48px));margin:0 auto;padding:12px 0 72px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:24px;background:var(--color-yellow-soft);border-radius:24px;padding:32px;margin:20px 0}.hero h1{font:800 44px/1.15 var(--font-display);letter-spacing:-.035em;margin:6px 0}.eta{text-align:right;white-space:nowrap}.eta b{display:block;font:800 48px/1.1 var(--font-display);color:var(--color-olive-dark)}
+.box{background:var(--color-surface);border:1px solid var(--color-line);border-radius:24px;padding:28px}
+.track{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:20px;padding:28px 12px;list-style:none}
+.st{position:relative;text-align:center;font-size:14px;font-weight:600;padding:0 8px}.st:before{content:"";position:absolute;top:21px;right:50%;width:100%;height:4px;background:var(--color-line)}.st:first-child:before{display:none}.st i{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin:0 auto 12px;border-radius:50%;background:var(--color-surface);border:2px solid var(--color-line);font-style:normal}.st small{display:block;font-weight:400;font-size:12px;color:var(--color-ink-soft);margin-top:2px}.st.done:before,.st.now:before{background:var(--color-olive)}.st.done i{background:var(--color-olive);border-color:var(--color-olive);color:var(--color-surface)}.st.now i{background:var(--color-yellow);border-color:var(--color-ink);box-shadow:0 0 0 6px var(--color-yellow-soft)}.st.cancel i{background:#fbf3f2;border-color:#a4332a;color:#a4332a}
+.cols{display:grid;grid-template-columns:1fr 420px;gap:20px;align-items:start}
+h2{font:800 22px/1.3 var(--font-display);margin-bottom:16px}
+.m{display:flex;justify-content:space-between;gap:16px;font-size:14px;padding:8px 0}.m span:first-child{color:var(--color-ink-soft)}
+.it{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--color-line);font-size:14px}.it img,.it .ph{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#efe9e3}.it .ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:#a79d94}.it small{display:block;color:var(--color-ink-soft)}
+.act{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}.act a{flex:1;text-align:center;padding:15px;border-radius:999px;font-weight:700;font-size:14px;border:1.5px solid var(--color-ink);color:var(--color-ink);text-decoration:none;min-width:140px}.act a.main{background:var(--color-ink);color:var(--color-surface)}
+@media (max-width: 1000px){.cols{grid-template-columns:1fr}.track{grid-template-columns:1fr;gap:8px}.st{text-align:left;display:flex;gap:12px;align-items:flex-start;padding:8px 0}.st:before{display:none}.st i{margin:0;flex:none}}
+@media (max-width: 700px){.c{width:min(1200px,calc(100% - 40px))}.hero{flex-direction:column;align-items:flex-start}.eta{text-align:left}.hero h1{font-size:34px}}
 </style>
 @endpush
-
 @section('content')
-<div class="page">
-    <div class="container">
-        <div class="page-head">
-            <p class="kicker">Pesanan Berhasil Dibuat</p>
-            <h1 class="title">Status Pesanan</h1>
-            <p class="sub">Simpan kode pesanan Anda untuk mengecek status.</p>
-        </div>
-
-        @php
-            $statusLabels = [
-                'pending' => 'Pending',
-                'cooking' => 'Cooking',
-                'ready' => 'Ready',
-                'completed' => 'Completed',
-                'cancelled' => 'Cancelled',
-            ];
-
-            $waUrl = session('whatsapp_admin_url');
-            if (!$waUrl) {
-                $adminWhatsapp = preg_replace('/\D+/', '', (string) env('ADMIN_WHATSAPP', ''));
-                if ($adminWhatsapp !== '') {
-                    $lines = [];
-                    $lines[] = "Halo Admin, ada pesanan baru.";
-                    $lines[] = "Kode: {$order->order_code}";
-                    $lines[] = "Nama: {$order->customer_name}";
-                    $lines[] = "No. HP: {$order->phone}";
-                    $lines[] = "Alamat/Meja: {$order->address_or_table}";
-                    $lines[] = "Pembayaran: {$order->payment_method}";
-                    $lines[] = "Item:";
-                    foreach ($order->items as $item) {
-                        $menuName = $item->menu->name ?? 'Menu';
-                        $subtotal = $item->price_at_time * $item->quantity;
-                        $note = $item->notes ? " ({$item->notes})" : '';
-                        $lines[] = "- {$menuName} x{$item->quantity} (Rp " . number_format($subtotal, 0, ',', '.') . ")" . $note;
-                    }
-                    $lines[] = "Total: Rp " . number_format($order->total_price, 0, ',', '.');
-                    $waUrl = 'https://wa.me/' . $adminWhatsapp . '?text=' . rawurlencode(implode("\n", $lines));
-                }
+@php
+    $resolveImage = function ($image) {
+        if (!$image) return null;
+        if (\Illuminate\Support\Str::startsWith($image, ['http://', 'https://'])) return $image;
+        if (\Illuminate\Support\Str::startsWith($image, ['images/', 'storage/', '/'])) return asset(ltrim($image, '/'));
+        return asset('images/menus/' . $image);
+    };
+    $statusMap = ['pending'=>0,'cooking'=>2,'ready'=>3,'completed'=>4,'cancelled'=>-1];
+    $stepIndex = $statusMap[$order->status] ?? 0;
+    $steps = [
+        ['label'=>'Pesanan dibuat','sub'=>$order->created_at?->format('H.i')],
+        ['label'=>'Diterima toko','sub'=>$stepIndex>=1 ? 'Diterima' : 'Menunggu'],
+        ['label'=>'Disiapkan','sub'=>$stepIndex==2 ? 'Sedang berlangsung' : ($stepIndex>2 ? 'Selesai' : 'Menunggu')],
+        ['label'=>'Siap / Diantar','sub'=>$stepIndex==3 ? 'Sedang berlangsung' : ($stepIndex>3 ? 'Selesai' : 'Menunggu')],
+        ['label'=>'Selesai','sub'=>$stepIndex>=4 ? 'Selesai' : 'Menunggu'],
+    ];
+    $statusLabels = ['pending'=>'Menunggu konfirmasi','cooking'=>'Pesananmu sedang disiapkan','ready'=>'Pesananmu siap','completed'=>'Pesanan selesai','cancelled'=>'Pesanan dibatalkan'];
+    $waUrl = session('whatsapp_admin_url');
+    if (!$waUrl) {
+        $adminWhatsapp = preg_replace('/\D+/', '', (string) env('ADMIN_WHATSAPP', ''));
+        if ($adminWhatsapp !== '') {
+            $lines = [];
+            $lines[] = "Halo Admin, ada pesanan baru.";
+            $lines[] = "Kode: {$order->order_code}";
+            $lines[] = "Nama: {$order->customer_name}";
+            $lines[] = "No. HP: {$order->phone}";
+            $lines[] = "Alamat/Meja: {$order->address_or_table}";
+            $lines[] = "Pembayaran: {$order->payment_method}";
+            $lines[] = "Item:";
+            foreach ($order->items as $item) {
+                $menuName = $item->menu->name ?? 'Menu';
+                $subtotal = $item->price_at_time * $item->quantity;
+                $note = $item->notes ? " ({$item->notes})" : '';
+                $lines[] = "- {$menuName} x{$item->quantity} (Rp " . number_format($subtotal, 0, ',', '.') . ")" . $note;
             }
-        @endphp
+            $lines[] = "Total: Rp " . number_format($order->total_price, 0, ',', '.');
+            $waUrl = 'https://wa.me/' . $adminWhatsapp . '?text=' . rawurlencode(implode("\n", $lines));
+        }
+    }
+@endphp
+<main class="c">
+    <section class="hero">
+        <div>
+            <p style="font-size:13px;font-weight:700">Pesanan {{ $order->order_code }}</p>
+            <h1>{{ $statusLabels[$order->status] ?? ucfirst($order->status) }}</h1>
+            <p style="font-size:15px">Simpan kode pesanan ini untuk mengecek status. Halaman ini bisa kamu muat ulang untuk melihat update.</p>
+        </div>
+        <div class="eta">
+            <span style="font-size:13px;font-weight:600">Total</span>
+            <b>Rp {{ number_format($order->total_price, 0, ',', '.') }}</b>
+            <span style="font-size:13px">{{ $order->created_at?->format('d M Y, H:i') }}</span>
+        </div>
+    </section>
 
-        <div class="status-grid">
-            <div class="panel">
-                <h2 class="panel-title">Detail Pesanan</h2>
-                <span class="status-badge status-{{ $order->status }}">{{ $statusLabels[$order->status] ?? $order->status }}</span>
+    <ol class="box track">
+        @foreach($steps as $i => $s)
+            @php
+                $cls = '';
+                if ($order->status === 'cancelled') { $cls = $i === 0 ? 'done' : ''; }
+                elseif ($i < $stepIndex) $cls = 'done';
+                elseif ($i === $stepIndex) $cls = 'now';
+            @endphp
+            <li class="st {{ $cls }}" @if($i === $stepIndex && $order->status !== 'cancelled') aria-current="step" @endif>
+                <i>{{ $i < $stepIndex && $order->status !== 'cancelled' ? '✓' : ($i+1) }}</i>
+                {{ $s['label'] }}<small>{{ $s['sub'] }}</small>
+            </li>
+        @endforeach
+    </ol>
+    @if($order->status === 'cancelled')
+        <div class="box" style="margin-bottom:20px;border-color:#f0ddda;background:#fbf3f2;color:#9a4a42;font-weight:600">Pesanan ini dibatalkan.</div>
+    @endif
 
-                <div class="meta-row">
-                    <span class="meta-label">Kode Pesanan</span>
-                    <span class="meta-value">{{ $order->order_code }}</span>
-                </div>
-                <div class="meta-row">
-                    <span class="meta-label">Nama</span>
-                    <span class="meta-value">{{ $order->customer_name }}</span>
-                </div>
-                <div class="meta-row">
-                    <span class="meta-label">No. HP</span>
-                    <span class="meta-value">{{ $order->phone }}</span>
-                </div>
-                <div class="meta-row">
-                    <span class="meta-label">Alamat / Meja</span>
-                    <span class="meta-value">{{ $order->address_or_table }}</span>
-                </div>
-                <div class="meta-row">
-                    <span class="meta-label">Pembayaran</span>
-                    <span class="meta-value">{{ $order->payment_method }}</span>
-                </div>
-                <div class="meta-row">
-                    <span class="meta-label">Waktu Pesan</span>
-                    <span class="meta-value">{{ $order->created_at?->format('d M Y, H:i') }}</span>
-                </div>
-
-                @if($waUrl)
-                    <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="btn-link" style="background:#25D366;border-color:#25D366;color:#fff;margin-right:8px;">Kirim Notifikasi ke Admin (WhatsApp)</a>
-                @else
-                    <p style="margin-top:16px;font-size:0.82rem;color:#8a7672;">Nomor WhatsApp admin belum diatur (<code>ADMIN_WHATSAPP</code> di <code>.env</code>).</p>
-                @endif
-                <a href="{{ route('home') }}" class="btn-link">Pesan Lagi</a>
-            </div>
-
-            <div class="panel">
-                <h2 class="panel-title">Item Pesanan</h2>
-                @foreach($order->items as $item)
-                    <div class="item">
-                        <div>
-                            <p class="item-name">{{ $item->menu->name ?? 'Menu' }}</p>
-                            <p class="item-meta">{{ $item->quantity }} x Rp {{ number_format($item->price_at_time, 0, ',', '.') }}</p>
-                            @if($item->notes)
-                                <p class="item-note">Catatan: {{ $item->notes }}</p>
-                            @endif
-                        </div>
-                        <p class="item-price">Rp {{ number_format($item->price_at_time * $item->quantity, 0, ',', '.') }}</p>
-                    </div>
-                @endforeach
-                <div class="total-row">
-                    <span>Total</span>
-                    <span>Rp {{ number_format($order->total_price, 0, ',', '.') }}</span>
-                </div>
+    <div class="cols">
+        <div>
+            <div class="box">
+                <h2>Detail pemesan</h2>
+                <div class="m"><span>Nama</span><span>{{ $order->customer_name }}</span></div>
+                <div class="m"><span>No. HP</span><span>{{ $order->phone }}</span></div>
+                <div class="m"><span>Terima pesanan</span><span>{{ $order->address_or_table }}</span></div>
+                <div class="m"><span>Pembayaran</span><span>{{ $order->payment_method }}</span></div>
+                <div class="m"><span>Status</span><span style="font-weight:700">{{ $statusLabels[$order->status] ?? $order->status }}</span></div>
             </div>
         </div>
+        <aside class="box">
+            <h2>Pesananmu</h2>
+            @foreach($order->items as $item)
+                @php $img = $resolveImage($item->menu->image ?? null); @endphp
+                <div class="it">
+                    @if($img)<img src="{{ $img }}" alt="">@else<div class="ph">No img</div>@endif
+                    <div><b>{{ $item->quantity }} × {{ $item->menu->name ?? 'Menu' }}</b>@if($item->notes)<small>{{ $item->notes }}</small>@endif</div>
+                    <b>Rp {{ number_format($item->price_at_time * $item->quantity, 0, ',', '.') }}</b>
+                </div>
+            @endforeach
+            <div class="m" style="align-items:center;padding-top:16px"><span>Total</span><b style="font:800 30px/1.2 var(--font-display)">Rp {{ number_format($order->total_price, 0, ',', '.') }}</b></div>
+            <div class="act">
+                @if($waUrl)
+                    <a href="{{ $waUrl }}" target="_blank" rel="noopener">Hubungi toko</a>
+                @endif
+                <a class="main" href="{{ route('home') }}">Pesan lagi</a>
+            </div>
+        </aside>
     </div>
-</div>
+</main>
 @endsection

@@ -5,186 +5,90 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @stack('head')
-    <title>@yield('title', 'Pesan Makanan') — Dapur Cerita</title>
+    <title>@yield('title', 'Pesan Makanan') - Dapur Cerita</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Parkinsans:wght@400;600;700;800&family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #f7f7f7;
-            --white: #ffffff;
-            --ink: #4A3728;
-            --ink-soft: #6f6258;
-            --olive: #7A8B52;
-            --olive-dark: #667844;
-            --yellow: #F4A623;
-            --yellow-soft: #FBE8B8;
-            --line: #ece7e1;
+            --color-bg: #f7f7f7;
+            --color-surface: #ffffff;
+            --color-ink: #4A3728;
+            --color-ink-soft: #6f6258;
+            --color-line: #ece7e1;
+            --color-field: #FCFAF8;
+            --color-olive: #7A8B52;
+            --color-olive-dark: #667844;
+            --color-yellow: #F4A623;
+            --color-yellow-soft: #FBE8B8;
+            --font-body: 'Poppins', system-ui, sans-serif;
+            --font-script: 'Pacifico', cursive;
+            --font-serif: 'Playfair Display', Georgia, serif;
+            --font-display: 'Parkinsans', sans-serif;
             --shadow: 0 10px 30px rgba(74, 55, 40, 0.08);
         }
-        *, *::before, *::after { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
         html { scroll-behavior: smooth; }
-        body {
-            margin: 0;
-            font-family: 'Poppins', system-ui, -apple-system, sans-serif;
-            background: var(--bg);
-            color: var(--ink);
-            line-height: 1.6;
-            overflow-x: hidden;
-        }
+        body { font-family: var(--font-body); background: var(--color-bg); color: var(--color-ink); line-height: 1.6; overflow-x: hidden; }
         img { max-width: 100%; display: block; }
         a { color: inherit; text-decoration: none; }
         button { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
         input, select, textarea { font: inherit; }
-        p, h1, h2, h3, h4, h5, h6 { margin: 0; }
         ul { list-style: none; margin: 0; padding: 0; }
-
         .container { width: min(1200px, calc(100% - 48px)); margin: 0 auto; }
 
-        /* Navbar */
-        .site-header {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: rgba(247, 247, 247, 0.95);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(74, 55, 40, 0.06);
-        }
-        .nav-bar {
-            width: min(1200px, calc(100% - 48px));
-            margin: 0 auto;
-            min-height: 82px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            padding: 14px 0;
-        }
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            flex-shrink: 0;
-        }
-        .brand-logo {
-            width: 62px;
-            height: 62px;
-            border-radius: 50%;
-            object-fit: cover;
-            display: block;
-            background: #fff;
-            border: 1px solid #ece7e1;
-            flex-shrink: 0;
-        }
-        .brand-text { line-height: 1.1; }
-        .brand-script {
-            font-family: 'Pacifico', cursive;
-            font-size: 1.7rem;
-            color: var(--olive);
-            display: block;
-        }
-        .brand-sub {
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            color: var(--ink-soft);
-        }
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 24px;
-            flex-wrap: wrap;
-            justify-content: flex-end;
-        }
-        .nav-links a {
-            font-size: 0.92rem;
-            font-weight: 600;
-            color: var(--ink-soft);
-            transition: color 0.2s ease;
-        }
-        .nav-links a:hover,
-        .nav-links a.is-active { color: var(--olive); }
+        /* Announcement + ShopHeader */
+        .shop-top { display:flex; justify-content:space-between; gap:16px; padding:8px 24px; background:var(--color-ink); color:var(--color-surface); font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; }
+        .shop-top .y { color: var(--color-yellow); }
+        .shop-bar { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:16px 40px; background:var(--color-bg); }
+        .shop-brand { display:flex; align-items:center; gap:10px; justify-self:start; }
+        .shop-brand img { width:52px; height:52px; border-radius:50%; object-fit:cover; background:#fff; }
+        .shop-brand b { font:800 28px/1.2 var(--font-display); letter-spacing:-.045em; color:var(--color-olive); }
+        .shop-nav { display:flex; gap:36px; font-size:14px; font-weight:600; justify-self:center; }
+        .shop-nav a { color:var(--color-ink); }
+        .shop-nav a:hover, .shop-nav a.active { color:var(--color-olive); }
+        .shop-cart { justify-self:end; display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border-radius:999px; background:var(--color-yellow); font-size:14px; font-weight:700; color:var(--color-ink); }
+        .shop-cart i { font-style:normal; min-width:22px; height:22px; border-radius:999px; background:var(--color-ink); color:var(--color-surface); font-size:12px; display:flex; align-items:center; justify-content:center; padding:0 5px; }
 
         /* Flash */
-        .flash-wrap { width: min(1200px, calc(100% - 48px)); margin: 16px auto 0; display: grid; gap: 10px; }
-        .flash { padding: 14px 18px; border-radius: 14px; font-size: 0.9rem; }
-        .flash-success { background: #eef5ea; color: #5f7245; border: 1px solid #dbe7d2; }
-        .flash-error { background: #fbf1ef; color: #9a4a42; border: 1px solid #f0ddda; }
+        .flash-wrap { width:min(1200px, calc(100% - 48px)); margin:16px auto 0; display:grid; gap:10px; }
+        .flash { padding:14px 18px; border-radius:14px; font-size:0.9rem; }
+        .flash-success { background:#eef5ea; color:#5f7245; border:1px solid #dbe7d2; }
+        .flash-error { background:#fbf1ef; color:#9a4a42; border:1px solid #f0ddda; }
 
-        /* Footer */
-        .site-footer {
-            margin-top: 40px;
-            background: #fff;
-            border-top: 1px solid #ece7e1;
-            padding: 28px 0;
-        }
-        .footer-inner {
-            width: min(1200px, calc(100% - 48px));
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-        .footer-left {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            flex-wrap: wrap;
-            font-size: 0.86rem;
-            color: var(--ink-soft);
-        }
-        .footer-left span { display: inline-flex; align-items: center; gap: 8px; }
-        .cart-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-            color: var(--ink);
-        }
-        .cart-badge {
-            min-width: 22px;
-            height: 22px;
-            padding: 0 6px;
-            border-radius: 999px;
-            background: var(--yellow);
-            color: #fff;
-            font-size: 0.72rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .btn-login {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 12px 24px;
-            border-radius: 999px;
-            background: var(--olive);
-            color: #fff;
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: background 0.25s ease, transform 0.25s ease;
-            white-space: nowrap;
-        }
-        .btn-login:hover { background: var(--olive-dark); transform: translateY(-1px); }
-        .footer-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-        .footer-copy { font-size: 0.84rem; color: #8a827b; width: 100%; margin-top: 8px; }
+        /* FooterBold */
+        .fb { width:100%; background:var(--color-ink); color:var(--color-surface); font-family:var(--font-body); overflow:hidden; line-height:1.6; margin-top:40px; }
+        .fb h2,.fb h4,.fb p{margin:0}
+        .fb .cta{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:34px 40px;background:var(--color-yellow);color:var(--color-ink)}
+        .fb h2{font:800 42px/1.1 var(--font-display);letter-spacing:-.02em}
+        .fb .go{padding:15px 28px;border-radius:999px;background:var(--color-ink);color:var(--color-surface);font-size:14px;font-weight:700;white-space:nowrap;display:inline-block}
+        .fb .cols{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.2fr;gap:32px;padding:44px 40px 24px;font-size:14px}
+        .fb .lg{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+        .fb .lg img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+        .fb .lg span{font:800 28px/1.2 var(--font-display);letter-spacing:-.045em}
+        .fb .br p{max-width:300px;opacity:.8}
+        .fb h4{font:800 17px/1.3 var(--font-display);color:var(--color-yellow);margin-bottom:12px}
+        .fb .cols p{line-height:2}
+        .fb .big{text-align:center;white-space:nowrap;font:800 168px/1.15 var(--font-display);letter-spacing:-.045em;color:var(--color-olive);padding-bottom:34px}
+        .fb .cp{display:flex;justify-content:space-between;gap:16px;padding:16px 40px 22px;border-top:1px solid rgba(255,255,255,.14);font-size:12px;opacity:.75}
 
-        @media (max-width: 900px) {
-            .nav-bar { flex-wrap: wrap; }
-            .nav-links { width: 100%; justify-content: flex-start; gap: 16px; }
-            .footer-inner { align-items: flex-start; }
+        @media (max-width: 1000px) {
+            .shop-bar { grid-template-columns:1fr; gap:14px; justify-items:start; padding:16px 24px; }
+            .shop-nav { justify-self:start; gap:20px; flex-wrap:wrap; }
+            .shop-cart { justify-self:start; }
+            .fb .cols { grid-template-columns:1fr 1fr; }
+            .fb .big { font-size: 96px; }
         }
-        @media (max-width: 640px) {
-            .container, .nav-bar, .flash-wrap, .footer-inner { width: min(1200px, calc(100% - 40px)); }
-            .brand-logo { width: 52px; height: 52px; }
-            .brand-script { font-size: 1.45rem; }
-            .btn-login { padding: 10px 18px; }
-            .footer-left { gap: 10px; font-size: 0.82rem; }
+        @media (max-width: 700px) {
+            .shop-top { font-size:10px; gap:10px; padding:8px 16px; }
+            .shop-bar { padding:14px 20px; }
+            .shop-brand b { font-size:24px; }
+            .fb .cta { flex-direction:column; align-items:flex-start; padding:28px 20px; }
+            .fb h2 { font-size:32px; }
+            .fb .cols { grid-template-columns:1fr; padding:32px 20px 16px; }
+            .fb .big { font-size:64px; white-space:normal; line-height:1; padding:0 20px 24px; }
+            .fb .cp { flex-direction:column; padding:16px 20px 22px; }
+            .container, .flash-wrap { width:min(1200px, calc(100% - 40px)); }
         }
     </style>
     @stack('styles')
@@ -195,38 +99,43 @@
         $cartCount = collect($cartSession)->sum('quantity');
         $adminWa = preg_replace('/\D+/', '', (string) env('ADMIN_WHATSAPP', ''));
         $contactPhone = $adminWa ? '0' . substr($adminWa, 2) : '0858-0874-9693';
+        $waLink = $adminWa ? 'https://wa.me/' . $adminWa : '#';
     @endphp
 
-    <header class="site-header">
-        <div class="nav-bar">
-            <a href="{{ route('home') }}" class="brand" aria-label="Beranda">
-                <img src="{{ asset('images/logo.jpeg') }}" alt="Logo Dapur Cerita" class="brand-logo">
-                <span class="brand-text">
-                    <span class="brand-script">Dapur Cerita</span>
-                    <span class="brand-sub">Food &amp; Drink</span>
-                </span>
+    <header class="sh">
+        <div class="shop-top">
+            <span>Dibuat segar untukmu</span>
+            <span class="y">✶</span>
+            <span class="y">Bayar COD, QRIS, atau Transfer</span>
+            <span class="y">✶</span>
+            <span>Risol · Dimsum · Chikuwa</span>
+            <span class="y">✶</span>
+            <span class="y">Pesan: {{ $contactPhone }}</span>
+        </div>
+        <div class="shop-bar">
+            <a href="{{ route('home') }}" class="shop-brand" aria-label="Beranda">
+                <img src="{{ asset('images/logo.jpeg') }}" alt="Logo Dapur Cerita">
+                <b>Dapur Cerita</b>
             </a>
-
-            <nav class="nav-links" aria-label="Navigasi utama">
-                <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'is-active' : '' }}">Home</a>
-                <a href="{{ route('cart.index') }}" class="{{ request()->routeIs('cart.*') ? 'is-active' : '' }}">Keranjang</a>
-                <a href="{{ route('checkout.create') }}" class="{{ request()->routeIs('checkout.*') ? 'is-active' : '' }}">Checkout</a>
-
+            <nav class="shop-nav" aria-label="Navigasi utama">
+                <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
+                <a href="{{ route('cart.index') }}" class="{{ request()->routeIs('cart.*') ? 'active' : '' }}">Keranjang</a>
+                <a href="{{ route('checkout.create') }}" class="{{ request()->routeIs('checkout.*') || request()->routeIs('orders.*') ? 'active' : '' }}">Checkout</a>
                 @if(auth()->check() && auth()->user()->is_admin)
-                    <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.*') ? 'is-active' : '' }}">Admin</a>
+                    <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.*') ? 'active' : '' }}">Admin</a>
                 @endif
             </nav>
+            <a href="{{ route('cart.index') }}" class="shop-cart" aria-label="Keranjang">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                Keranjang <i id="cartcount">{{ $cartCount }}</i>
+            </a>
         </div>
     </header>
 
     @if(session('success') || session('error'))
         <div class="flash-wrap">
-            @if(session('success'))
-                <div class="flash flash-success">{{ session('success') }}</div>
-            @endif
-            @if(session('error'))
-                <div class="flash flash-error">{{ session('error') }}</div>
-            @endif
+            @if(session('success'))<div class="flash flash-success">{{ session('success') }}</div>@endif
+            @if(session('error'))<div class="flash flash-error">{{ session('error') }}</div>@endif
         </div>
     @endif
 
@@ -234,30 +143,36 @@
         @yield('content')
     </main>
 
-    <footer class="site-footer">
-        <div class="footer-inner">
-            <div class="footer-left">
-                <span>📞 {{ $contactPhone }}</span>
-                <span>✉ halo@dapurcerita.test</span>
-                <a href="{{ route('cart.index') }}" class="cart-link">
-                    🛒 Keranjang <span class="cart-badge">{{ $cartCount }}</span>
-                </a>
+    <footer class="fb">
+        <div class="cta">
+            <h2>Lapar? Pesan sekarang.</h2>
+            <a class="go" href="{{ route('home') }}#menu-list">Pesan via Website →</a>
+        </div>
+        <div class="cols">
+            <div class="br">
+                <div class="lg">
+                    <img src="{{ asset('images/logo.jpeg') }}" alt="Logo Dapur Cerita">
+                    <span>Dapur Cerita</span>
+                </div>
+                <p>Jajanan kekinian: risol, dimsum, dan chikuwa yang dibuat segar.</p>
             </div>
-
-            <div class="footer-right">
-                @auth
-                    @if(auth()->user()->is_admin)
-                        <a href="{{ route('admin.dashboard') }}" class="btn-login">Dashboard Admin</a>
-                    @else
-                        <form action="{{ route('logout') }}" method="POST" style="margin:0;">
-                            @csrf
-                            <button type="submit" class="btn-login">Logout</button>
-                        </form>
-                    @endif
-                @endauth
+            <div>
+                <h4>Menu</h4>
+                <p>Risol Mayo<br>Risol Ayam<br>Dimsum<br>Chikuwa</p>
             </div>
-
-            <p class="footer-copy">&copy; {{ date('Y') }} Dapur Cerita. All rights reserved.</p>
+            <div>
+                <h4>Jelajahi</h4>
+                <p><a href="{{ route('home') }}">Home</a><br><a href="{{ route('cart.index') }}">Keranjang</a><br><a href="{{ route('checkout.create') }}">Checkout</a></p>
+            </div>
+            <div>
+                <h4>Kontak</h4>
+                <p>{{ $contactPhone }}<br>halo@dapurcerita.test<br>COD · QRIS · Transfer</p>
+            </div>
+        </div>
+        <div class="big">Dapur Cerita</div>
+        <div class="cp">
+            <span>© {{ date('Y') }} Dapur Cerita. All rights reserved.</span>
+            <span>Food &amp; Drink</span>
         </div>
     </footer>
 

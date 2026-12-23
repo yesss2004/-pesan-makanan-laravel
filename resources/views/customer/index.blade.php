@@ -9,485 +9,243 @@
         if (\Illuminate\Support\Str::startsWith($image, ['images/', 'storage/', '/'])) return asset(ltrim($image, '/'));
         return asset('images/menus/' . $image);
     };
-
     $items = $menus->values()->map(function ($menu, $index) use ($resolveImage) {
         $image = $resolveImage($menu->image);
         $name = $menu->name;
-        $parts = preg_split('/\s+/', trim($name), 2);
-        $script = $parts[0] ?? $name;
-        $bold = $parts[1] ?? 'Spesial';
         $oldPrice = (int) round($menu->price * 1.2);
+        $badges = ['Favorit', 'Isi ayam', 'Kukus hangat', 'Teman santai', 'Pilihan'];
+        $tones = ['olive','yellow','ink','soft'];
         return [
             'id' => $menu->id,
             'name' => $name,
-            'script' => $script,
-            'bold' => $bold,
             'category' => $menu->category->name ?? 'Menu',
             'category_slug' => $menu->category->slug ?? '',
-            'description' => $menu->description ?: 'Hidangan lezat dengan bahan pilihan, dibuat segar untuk menemani momen makan Anda.',
+            'description' => $menu->description ?: 'Dibuat segar dengan bahan pilihan, pas untuk teman santai.',
             'price' => (int) $menu->price,
             'price_formatted' => 'Rp ' . number_format($menu->price, 0, ',', '.'),
             'old_price_formatted' => 'Rp ' . number_format($oldPrice, 0, ',', '.'),
             'image' => $image,
             'add_url' => route('cart.add', $menu->id),
-            'accent' => $index % 2 === 0 ? 'olive' : 'yellow',
+            'badge' => $badges[$index % count($badges)],
+            'tone' => $tones[$index % count($tones)],
         ];
     });
-
     $featured = $items->first();
 @endphp
 
 @push('styles')
 <style>
-    .hero-wrap {
-        position: relative;
-        background: #f7f7f7;
-        padding: 34px 0 0;
-        overflow: hidden;
+    .hero { position:relative; height:640px; max-width:1280px; margin:0 auto; overflow:hidden; }
+    .hero-title { position:absolute; top:0; left:0; width:100%; text-align:center; white-space:nowrap; font:800 176px/1.2 var(--font-display); letter-spacing:-.045em; color:var(--color-olive); pointer-events:none; }
+    .hero-shot { position:absolute; left:390px; top:128px; width:500px; height:500px; border-radius:50%; object-fit:cover; border:10px solid var(--color-surface); box-shadow:0 18px 40px rgba(74,55,40,.28); transition:opacity .22s,transform .3s; background:#efe9e3; }
+    .hero-shot.placeholder { display:flex; align-items:center; justify-content:center; color:#a79d94; font-size:16px; text-align:center; padding:24px; }
+    .swap .hero-shot { opacity:0; transform:rotate(-20deg) scale(.92); }
+    .hero-badge { position:absolute; left:832px; top:168px; width:136px; height:136px; background:var(--color-ink); color:var(--color-surface); display:flex; align-items:center; justify-content:center; text-align:center; clip-path:polygon(50% 0,59% 11%,73% 5%,77% 19%,92% 19%,89% 34%,100% 43%,91% 54%,98% 68%,84% 72%,83% 88%,68% 85%,59% 98%,48% 89%,35% 98%,29% 84%,13% 86%,14% 71%,1% 64%,10% 52%,0 39%,13% 32%,9% 17%,25% 17%,30% 3%,42% 11%); z-index:2; }
+    .hero-badge span { font:800 21px/1.1 var(--font-display); transform:rotate(12deg); max-width:100px; display:block; }
+    .hero-info { position:absolute; left:40px; top:430px; width:310px; transition:opacity .22s; }
+    .swap .hero-info, .swap .hero-badge span { opacity:0; }
+    .hero-info .name { font:800 27px/1.2 var(--font-display); }
+    .hero-info .price { font:800 27px/1.3 var(--font-display); color:var(--color-olive); margin-bottom:6px; }
+    .hero-info .desc { font-size:15px; line-height:1.6; min-height:48px; }
+    .hero-info .rating { margin-top:8px; font-size:13px; color:var(--color-ink-soft); }
+    .hero-info .stars { color:var(--color-yellow); letter-spacing:2px; }
+    .hero-cta { position:absolute; right:40px; top:440px; display:flex; flex-direction:column; align-items:flex-end; gap:12px; z-index:3; }
+    .btn-pill { display:inline-flex; align-items:center; justify-content:center; padding:11px 20px; border-radius:999px; border:1px solid transparent; font:600 14px/1.6 var(--font-body); white-space:nowrap; background:var(--color-ink); color:var(--color-surface); cursor:pointer; }
+    .btn-pill.soft { background:var(--color-surface); border-color:var(--color-line); color:var(--color-ink); }
+    .btn-pill.yellow { background:var(--color-yellow); color:var(--color-ink); font-weight:700; }
+    .arrow { position:absolute; top:346px; width:60px; height:60px; border-radius:50%; border:1.5px solid var(--color-ink); background:var(--color-surface); color:var(--color-ink); font:600 30px/1 var(--font-body); cursor:pointer; z-index:3; }
+    .arrow:hover { background:var(--color-ink); color:var(--color-surface); }
+    .arrow.prev { left:40px; } .arrow.next { right:40px; }
+    .bands { position:relative; height:150px; overflow:hidden; }
+    .band { position:absolute; left:-60px; width:1400px; height:66px; display:flex; align-items:center; gap:26px; white-space:nowrap; font-family:var(--font-display); font-size:27px; font-weight:800; text-transform:uppercase; padding-left:30px; }
+    .band i { font-style:normal; font-size:20px; }
+    .menu-wrap { padding:44px 40px 56px; max-width:1280px; margin:0 auto; }
+    .menu-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:40px; gap:20px; flex-wrap:wrap; }
+    .menu-head-left { display:flex; align-items:center; gap:16px; }
+    .menu-head h2 { font:800 68px/1.1 var(--font-display); letter-spacing:-.035em; }
+    .menu-count { padding:6px 14px; border-radius:999px; background:var(--color-yellow); font-size:14px; font-weight:700; transform:rotate(-5deg); }
+    .pills { display:flex; gap:8px; flex-wrap:wrap; }
+    .pill { padding:9px 17px; border-radius:999px; border:1.5px solid var(--color-ink); font-size:13px; font-weight:600; color:var(--color-ink); background:transparent; }
+    .pill.active { background:var(--color-ink); color:var(--color-surface); }
+    .menu-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; align-items:start; }
+    .menu-grid > :nth-child(2) { margin-top:36px; }
+    .menu-grid > :nth-child(3) { margin-top:8px; }
+    .menu-grid > :nth-child(4) { margin-top:44px; }
+    .lc{position:relative;width:100%;padding:12px 12px 18px;border-radius:22px;background:var(--color-olive);color:var(--color-surface);font-family:var(--font-body)}
+    .lc p,.lc h3{margin:0}
+    .lc[data-tone="yellow"]{background:var(--color-yellow);color:var(--color-ink)}
+    .lc[data-tone="ink"]{background:var(--color-ink)}
+    .lc[data-tone="soft"]{background:var(--color-yellow-soft);color:var(--color-ink)}
+    .lc .ph{height:230px;border-radius:14px;overflow:hidden;background:var(--color-surface);margin-bottom:16px}
+    .lc .ph img{width:100%;height:100%;object-fit:cover;display:block}
+    .lc .ph-empty{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#a79d94;font-size:13px;background:#efe9e3}
+    .lc .st{position:absolute;top:-16px;right:-12px;width:82px;height:82px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--color-ink);color:var(--color-surface);clip-path:polygon(50% 0,59% 11%,73% 5%,77% 19%,92% 19%,89% 34%,100% 43%,91% 54%,98% 68%,84% 72%,83% 88%,68% 85%,59% 98%,48% 89%,35% 98%,29% 84%,13% 86%,14% 71%,1% 64%,10% 52%,0 39%,13% 32%,9% 17%,25% 17%,30% 3%,42% 11%)}
+    .lc .st b{font:700 13px/1.15 var(--font-display);transform:rotate(12deg);max-width:60px}
+    .lc[data-tone="ink"] .st{background:var(--color-yellow);color:var(--color-ink)}
+    .lc .rt{font-size:12px;letter-spacing:2px;margin:0 6px 6px}
+    .lc h3{margin:0 6px 8px;font:800 25px/1.1 var(--font-display);letter-spacing:-.01em}
+    .lc .d{margin:0 6px 16px;font-size:13px;line-height:1.55;min-height:40px;opacity:.9}
+    .lc .b{display:flex;justify-content:space-between;align-items:flex-end;margin:0 6px;gap:10px}
+    .lc strong{display:block;font:800 20px/1.3 var(--font-display)}
+    .lc s{display:block;font-size:12px;opacity:.75}
+    .lc .add{padding:10px 16px;border-radius:999px;background:var(--color-ink);color:var(--color-surface);font-size:13px;font-weight:600;border:0;cursor:pointer}
+    .lc[data-tone="ink"] .add{background:var(--color-yellow);color:var(--color-ink)}
+    .lc .add:hover{transform:translateY(-1px)}
+    .empty { padding:40px 20px; text-align:center; color:var(--color-ink-soft); background:var(--color-surface); border:1px solid var(--color-line); border-radius:20px; }
+    @media (max-width: 1100px) {
+        .hero { height:auto; padding:20px 20px 0; }
+        .hero-title { position:static; font-size:96px; white-space:normal; margin-bottom:10px; }
+        .hero-shot { position:relative; left:auto; top:auto; width:min(420px,100%); height:auto; aspect-ratio:1; margin:0 auto; display:block; }
+        .hero-badge { left:auto; right:10%; top:220px; }
+        .hero-info { position:static; width:auto; margin-top:20px; }
+        .hero-cta { position:static; align-items:flex-start; margin-top:16px; }
+        .arrow { top:360px; }
+        .menu-grid { grid-template-columns:repeat(2,1fr); }
+        .menu-grid > :nth-child(n) { margin-top:0; }
+        .menu-head h2 { font-size:48px; }
     }
-    .hero-wrap .container { width: min(1200px, calc(100% - 48px)); margin: 0 auto; }
-    .hero-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 30px;
-        align-items: center;
-        min-height: 560px;
-        position: relative;
-        z-index: 2;
-    }
-    .hero-visual { position: relative; min-width: 0; display: flex; justify-content: center; align-items: center; padding: 20px; }
-    .hero-blob {
-        position: absolute;
-        width: min(520px, 90%);
-        aspect-ratio: 1;
-        border-radius: 58% 42% 55% 45% / 45% 45% 55% 55%;
-        background: #efefef;
-        left: 4%;
-        top: 8%;
-        z-index: 0;
-    }
-    .hero-photo {
-        position: relative;
-        width: min(470px, 100%);
-        aspect-ratio: 1;
-        border-radius: 50%;
-        object-fit: cover;
-        box-shadow: 0 28px 60px rgba(74,55,40,0.18);
-        z-index: 2;
-        background: #e8e2dc;
-        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-    }
-    .hero-visual.is-swapping .hero-photo,
-    .hero-visual.is-swapping .hero-photo-placeholder {
-        opacity: 0;
-        transform: rotate(-20deg) scale(0.94);
-    }
-    .hero-photo-placeholder {
-        position: relative;
-        width: min(470px, 100%);
-        aspect-ratio: 1;
-        border-radius: 50%;
-        background: linear-gradient(145deg, #efe9e3, #ddd4cb);
-        box-shadow: 0 28px 60px rgba(74,55,40,0.14);
-        z-index: 2;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #a79d94;
-        font-size: 1rem;
-        text-align: center;
-        padding: 30px;
-    }
-    .price-badge {
-        position: absolute;
-        right: 8%;
-        top: 10%;
-        width: 118px;
-        height: 118px;
-        border-radius: 50%;
-        background: #F4A623;
-        color: #fff;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        box-shadow: 0 14px 30px rgba(244,166,35,0.35);
-        z-index: 3;
-        padding: 10px;
-        transition: transform 0.35s ease, opacity 0.35s ease;
-    }
-    .hero-visual.is-swapping .price-badge {
-        opacity: 0.7;
-        transform: scale(0.92);
-    }
-    .price-badge small { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 2px; }
-    .price-badge strong { font-size: 1.05rem; line-height: 1.2; font-weight: 800; }
-    .hero-copy { min-width: 0; padding: 10px 0; }
-    .hero-eyebrow { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #8a827b; margin-bottom: 14px; }
-    .hero-title-script {
-        font-family: 'Pacifico', cursive;
-        font-size: clamp(2.6rem, 5vw, 4.2rem);
-        line-height: 1.05;
-        color: #7A8B52;
-        margin-bottom: 4px;
-    }
-    .hero-title-bold {
-        font-family: 'Poppins', sans-serif;
-        font-size: clamp(2.4rem, 5vw, 4.4rem);
-        line-height: 0.98;
-        font-weight: 800;
-        color: #4A3728;
-        text-transform: uppercase;
-        margin-bottom: 18px;
-        word-wrap: break-word;
-    }
-    .hero-rating { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
-    .stars { color: #F4A623; font-size: 1rem; letter-spacing: 2px; }
-    .rating-text { font-size: 0.9rem; color: #7b736d; font-weight: 500; }
-    .hero-desc { font-size: 0.98rem; line-height: 1.9; color: #6f6761; max-width: 520px; margin-bottom: 28px; min-height: 56px; }
-    .hero-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .btn-order {
-        display: inline-flex; align-items: center; justify-content: center;
-        padding: 15px 34px; border-radius: 999px; border: none;
-        background: #F4A623; color: #fff; font-size: 0.95rem; font-weight: 700;
-        cursor: pointer; box-shadow: 0 12px 24px rgba(244,166,35,0.28);
-        transition: transform 0.25s ease, background 0.25s ease;
-    }
-    .btn-order:hover { background: #e39a1c; transform: translateY(-2px); }
-    .btn-explore {
-        display: inline-flex; align-items: center; justify-content: center;
-        padding: 14px 30px; border-radius: 999px;
-        border: 2px solid #7A8B52; color: #7A8B52; background: transparent;
-        font-size: 0.95rem; font-weight: 700; cursor: pointer;
-        transition: all 0.25s ease;
-    }
-    .btn-explore:hover { background: #7A8B52; color: #fff; }
-
-    .wave-divider { display: block; width: 100%; height: 90px; margin-top: 10px; }
-    .wave-divider path { fill: #ffffff; }
-
-    /* Menu section */
-    .menu-section { background: #fff; padding: 20px 0 60px; }
-    .menu-section .container { width: min(1200px, calc(100% - 48px)); margin: 0 auto; }
-    .section-head { text-align: center; margin-bottom: 24px; }
-    .section-script { font-family: 'Pacifico', cursive; font-size: 2rem; color: #7A8B52; margin-bottom: 4px; }
-    .section-title { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; color: #4A3728; text-transform: uppercase; }
-    .section-sub { margin-top: 10px; color: #7a736d; font-size: 0.95rem; }
-
-    .menu-toolbar {
-        display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 24px 0 28px; flex-wrap: wrap;
-    }
-    .filter-pills { display: flex; gap: 10px; flex-wrap: wrap; }
-    .filter-pill {
-        padding: 10px 18px; border-radius: 999px; background: #f7f7f7; border: 1px solid #ece7e1;
-        color: #6f6761; font-size: 0.84rem; font-weight: 600;
-    }
-    .filter-pill.is-active { background: #4A3728; color: #fff; border-color: #4A3728; }
-    .carousel-controls { display: flex; gap: 10px; margin-left: auto; }
-    .carousel-btn {
-        width: 44px; height: 44px; border-radius: 50%; border: 1px solid #ddd5cd; background: #fff; color: #4A3728;
-        font-size: 1.2rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .carousel-btn:hover { background: #4A3728; color: #fff; border-color: #4A3728; }
-
-    .menu-cards {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 28px;
-    }
-    .menu-card {
-        position: relative;
-        padding-top: 70px;
-        cursor: pointer;
-    }
-    .menu-card-inner {
-        border-radius: 28px;
-        padding: 120px 24px 24px;
-        min-height: 290px;
-        box-shadow: 0 16px 34px rgba(74,55,40,0.08);
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        position: relative;
-    }
-    .menu-card:hover .menu-card-inner { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(74,55,40,0.12); }
-    .menu-card.is-olive .menu-card-inner { background: #7A8B52; color: #fff; }
-    .menu-card.is-yellow .menu-card-inner { background: #F4A623; color: #fff; }
-    .card-photo-wrap {
-        position: absolute;
-        top: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 180px;
-        height: 180px;
-        border-radius: 50%;
-        background: #fff;
-        padding: 8px;
-        box-shadow: 0 16px 30px rgba(74,55,40,0.14);
-        z-index: 2;
-    }
-    .card-photo {
-        width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #efe9e3; display: block;
-    }
-    .card-photo-placeholder {
-        width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(145deg, #f2ece6, #ddd4cb);
-        display: flex; align-items: center; justify-content: center; color: #a79d94; font-size: 0.85rem; text-align: center; padding: 16px;
-    }
-    .card-category { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; margin-bottom: 8px; }
-    .card-name { font-size: 1.35rem; font-weight: 800; line-height: 1.2; margin-bottom: 10px; min-height: 52px; }
-    .card-desc { font-size: 0.86rem; line-height: 1.75; opacity: 0.92; margin-bottom: 18px; min-height: 66px; }
-    .card-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
-    .card-price-wrap { display: flex; flex-direction: column; gap: 2px; }
-    .card-old-price { font-size: 0.82rem; text-decoration: line-through; opacity: 0.72; }
-    .card-price { font-size: 1.2rem; font-weight: 800; }
-    .card-order-btn {
-        width: 46px; height: 46px; border-radius: 50%; border: none; background: rgba(255,255,255,0.25);
-        color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-        font-size: 1.1rem; flex-shrink: 0; backdrop-filter: blur(4px);
-    }
-    .card-order-btn:hover { background: rgba(255,255,255,0.38); }
-    .menu-card.is-selected .menu-card-inner { outline: 3px solid #4A3728; outline-offset: 4px; }
-
-    .empty-state { padding: 50px 20px; text-align: center; color: #7a736d; background: #f7f7f7; border-radius: 24px; }
-
-    @media (max-width: 1000px) {
-        .menu-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 860px) {
-        .hero-grid { grid-template-columns: 1fr; min-height: auto; gap: 10px; }
-        .hero-visual { max-width: 520px; margin: 0 auto; width: 100%; }
-        .hero-copy { text-align: left; }
-    }
-    @media (max-width: 640px) {
-        .hero-wrap .container, .menu-section .container { width: min(1200px, calc(100% - 40px)); }
-        .menu-cards { grid-template-columns: 1fr; }
-        .hero-title-bold { font-size: 2.6rem; }
-        .hero-title-script { font-size: 2.8rem; }
-        .price-badge { width: 96px; height: 96px; right: 2%; top: 4%; }
-        .price-badge strong { font-size: 0.9rem; }
-        .btn-order, .btn-explore { width: 100%; }
-        .hero-actions { flex-direction: column; align-items: stretch; }
-        .menu-toolbar { flex-direction: column; align-items: flex-start; }
-        .carousel-controls { margin-left: 0; }
+    @media (max-width: 700px) {
+        .hero-title { font-size:64px; }
+        .hero-badge { width:100px; height:100px; top:180px; right:5%; }
+        .hero-badge span { font-size:16px; }
+        .arrow { width:48px; height:48px; top:280px; }
+        .arrow.prev{left:10px;} .arrow.next{right:10px;}
+        .menu-wrap { padding:32px 20px 40px; }
+        .menu-grid { grid-template-columns:1fr; }
+        .band { font-size:20px; }
     }
 </style>
 @endpush
 
 @section('content')
-<section class="hero-wrap">
-    <div class="container">
+<section class="hero {{ $items->count() ? '' : '' }}" id="hero">
+    <h1 class="hero-title">Super Renyah</h1>
+    @if($featured && $featured['image'])
+        <img class="hero-shot" id="heroShot" src="{{ $featured['image'] }}" alt="{{ $featured['name'] }}">
+    @elseif($featured)
+        <div class="hero-shot placeholder" id="heroShotPlaceholder">Foto menu belum tersedia</div>
+        <img class="hero-shot" id="heroShot" src="" alt="" style="display:none;">
+    @else
+        <div class="hero-shot placeholder">Belum ada menu</div>
+    @endif
+    <div class="hero-badge"><span id="heroBadge">{{ $featured['badge'] ?? 'Enak!' }}</span></div>
+    @if($items->count() > 1)
+        <button class="arrow prev" id="heroPrev" type="button" aria-label="Produk sebelumnya">‹</button>
+        <button class="arrow next" id="heroNext" type="button" aria-label="Produk berikutnya">›</button>
+    @endif
+    <div class="hero-info">
+        <p class="name" id="heroName">{{ $featured['name'] ?? 'Menu Dapur Cerita' }}</p>
+        <p class="price" id="heroPrice">{{ $featured['price_formatted'] ?? '' }}</p>
+        <p class="desc" id="heroDesc">{{ $featured['description'] ?? 'Pilih menu favoritmu.' }}</p>
+        <p class="rating"><span class="stars">★★★★★</span> 4.8/5 · Favorit pelanggan</p>
+    </div>
+    <div class="hero-cta">
         @if($featured)
-            <div class="hero-grid">
-                <div class="hero-visual">
-                    <div class="hero-blob" aria-hidden="true"></div>
-                    @if($featured['image'])
-                        <img src="{{ $featured['image'] }}" alt="{{ $featured['name'] }}" class="hero-photo" id="heroPhoto">
-                        <div class="hero-photo-placeholder" id="heroPhotoPlaceholder" style="display:none;">Foto menu belum tersedia</div>
-                    @else
-                        <img src="" alt="{{ $featured['name'] }}" class="hero-photo" id="heroPhoto" style="display:none;">
-                        <div class="hero-photo-placeholder" id="heroPhotoPlaceholder">Foto menu belum tersedia</div>
-                    @endif
-                    <div class="price-badge">
-                        <small>Harga</small>
-                        <strong id="heroBadgePrice">{{ $featured['price_formatted'] }}</strong>
-                    </div>
-                </div>
-
-                <div class="hero-copy">
-                    <p class="hero-eyebrow" id="heroCategory">{{ $featured['category'] }}</p>
-                    <h1 class="hero-title-script" id="heroScript">{{ $featured['script'] }}</h1>
-                    <p class="hero-title-bold" id="heroBold">{{ $featured['bold'] }}</p>
-
-                    <div class="hero-rating">
-                        <span class="stars" aria-hidden="true">★★★★★</span>
-                        <span class="rating-text">4.8/5 · Favorit pelanggan</span>
-                    </div>
-
-                    <p class="hero-desc" id="heroDesc">{{ $featured['description'] }}</p>
-
-                    <div class="hero-actions">
-                        <form id="heroOrderForm" action="{{ $featured['add_url'] }}" method="POST" style="margin:0; display:flex; gap:16px; flex-wrap:wrap; align-items:center;">
-                            @csrf
-                            <input type="hidden" name="quantity" value="1">
-                            <button type="submit" name="redirect_to" value="cart" class="btn-explore">Masukkan ke Keranjang</button>
-                            <button type="submit" name="redirect_to" value="checkout" class="btn-order">Pesan Sekarang</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        @else
-            <div style="padding: 60px 0 40px; text-align:center;">
-                <p class="hero-eyebrow">Dapur Cerita</p>
-                <h1 class="hero-title-script">Menu</h1>
-                <p class="hero-title-bold">Belum Tersedia</p>
-                <p class="hero-desc" style="margin: 0 auto;">Belum ada menu yang bisa ditampilkan saat ini.</p>
-            </div>
+            <form id="heroOrderForm" action="{{ $featured['add_url'] }}" method="POST" style="display:flex;flex-direction:column;align-items:flex-end;gap:12px;">
+                @csrf
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" name="redirect_to" value="checkout" class="btn-pill">Pesan Sekarang</button>
+                <button type="submit" name="redirect_to" value="cart" class="btn-pill soft">Masukkan ke Keranjang</button>
+            </form>
         @endif
     </div>
-
-    <svg class="wave-divider" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,40 C120,80 240,90 360,72 C480,54 600,10 720,18 C840,26 960,68 1080,74 C1200,80 1320,52 1440,34 L1440,90 L0,90 Z"></path>
-    </svg>
 </section>
 
-<section class="menu-section" id="menu-list">
-    <div class="container">
-        <div class="section-head">
-            <p class="section-script">Pilihan Menu</p>
-            <h2 class="section-title">Favorit Untukmu</h2>
-            <p class="section-sub">Pilih menu favorit, lalu pesan langsung dengan mudah.</p>
-        </div>
+<div class="bands" aria-hidden="true">
+    <div class="band" style="top:36px;transform:rotate(2.6deg);background:var(--color-yellow);color:var(--color-ink)"><span>Gurih</span><i>✶</i><span>Renyah</span><i>✶</i><span>Lumer</span><i>✶</i><span>Hangat</span><i>✶</i><span>Pedas &amp; Gurih</span><i>✶</i><span>Street Food</span><i>✶</i><span>Gurih</span><i>✶</i><span>Renyah</span></div>
+    <div class="band" style="top:44px;transform:rotate(-2.6deg);background:var(--color-ink);color:var(--color-surface)"><span>Risol</span><i style="color:var(--color-yellow)">✶</i><span>Dimsum</span><i style="color:var(--color-yellow)">✶</i><span>Chikuwa</span><i style="color:var(--color-yellow)">✶</i><span>Jajanan Kekinian</span><i style="color:var(--color-yellow)">✶</i><span>Dibuat Segar</span><i style="color:var(--color-yellow)">✶</i><span>Risol</span><i style="color:var(--color-yellow)">✶</i><span>Dimsum</span></div>
+</div>
 
-        <div class="menu-toolbar">
-            <div class="filter-pills" aria-label="Filter kategori">
-                <a href="{{ route('home', array_filter(['search' => request('search')])) }}#menu-list" class="filter-pill {{ request('category') ? '' : 'is-active' }}">Semua</a>
-                @foreach($categories as $category)
-                    <a href="{{ route('home', array_filter(['category' => $category->slug, 'search' => request('search')])) }}#menu-list" class="filter-pill {{ request('category') === $category->slug ? 'is-active' : '' }}">{{ $category->name }}</a>
-                @endforeach
-            </div>
-            <div class="carousel-controls">
-                <button type="button" class="carousel-btn" id="menuPrev" aria-label="Sebelumnya">‹</button>
-                <button type="button" class="carousel-btn" id="menuNext" aria-label="Berikutnya">›</button>
-            </div>
+<section class="menu-wrap" id="menu-list">
+    <div class="menu-head">
+        <div class="menu-head-left">
+            <h2>Pilihan Menu</h2>
+            <span class="menu-count">{{ $items->count() }} menu</span>
         </div>
+        <div class="pills">
+            <a href="{{ route('home', array_filter(['search' => request('search')])) }}#menu-list" class="pill {{ request('category') ? '' : 'active' }}">Semua</a>
+            @foreach($categories as $category)
+                <a href="{{ route('home', array_filter(['category' => $category->slug, 'search' => request('search')])) }}#menu-list" class="pill {{ request('category') === $category->slug ? 'active' : '' }}">{{ $category->name }}</a>
+            @endforeach
+        </div>
+    </div>
 
-        @if($items->isEmpty())
-            <div class="empty-state">
-                <p>Menu tidak ditemukan. Coba kategori lain.</p>
-            </div>
-        @else
-            <div class="menu-cards" id="menuCards">
-                @foreach($items as $i => $item)
-                    <article class="menu-card {{ $item['accent'] === 'olive' ? 'is-olive' : 'is-yellow' }} {{ $i === 0 ? 'is-selected' : '' }}" data-index="{{ $i }}" tabindex="0">
-                        <div class="card-photo-wrap">
+    @if($items->isEmpty())
+        <div class="empty"><p>Menu tidak ditemukan. Coba kategori lain.</p></div>
+    @else
+        <div class="menu-grid">
+            @foreach($items as $i => $item)
+                <div>
+                    <article class="lc" data-tone="{{ $item['tone'] }}">
+                        <div class="ph">
                             @if($item['image'])
-                                <img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" class="card-photo" loading="lazy">
+                                <img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" loading="lazy">
                             @else
-                                <div class="card-photo-placeholder">Foto belum tersedia</div>
+                                <div class="ph-empty">Foto belum tersedia</div>
                             @endif
                         </div>
-                        <div class="menu-card-inner">
-                            <p class="card-category">{{ $item['category'] }}</p>
-                            <h3 class="card-name">{{ $item['name'] }}</h3>
-                            <p class="card-desc">{{ \Illuminate\Support\Str::limit($item['description'], 90) }}</p>
-                            <div class="card-bottom">
-                                <div class="card-price-wrap">
-                                    <span class="card-old-price">{{ $item['old_price_formatted'] }}</span>
-                                    <span class="card-price">{{ $item['price_formatted'] }}</span>
-                                </div>
-                                <form action="{{ $item['add_url'] }}" method="POST" style="margin:0;">
-                                    @csrf
-                                    <input type="hidden" name="quantity" value="1">
-                                    <button type="submit" class="card-order-btn" aria-label="Pesan {{ $item['name'] }}">🛒</button>
-                                </form>
+                        <span class="st"><b>{{ $item['badge'] }}</b></span>
+                        <p class="rt">★★★★★</p>
+                        <h3>{{ $item['name'] }}</h3>
+                        <p class="d">{{ \Illuminate\Support\Str::limit($item['description'], 90) }}</p>
+                        <div class="b">
+                            <div>
+                                <strong>{{ $item['price_formatted'] }}</strong>
+                                <s>{{ $item['old_price_formatted'] }}</s>
                             </div>
+                            <form action="{{ $item['add_url'] }}" method="POST" style="margin:0">
+                                @csrf
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="add">Tambah +</button>
+                            </form>
                         </div>
                     </article>
-                @endforeach
-            </div>
-        @endif
-    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
 </section>
 @endsection
 
 @push('scripts')
 <script>
-    (function () {
-        const items = @json($items);
-        if (!items.length) return;
-
-        const cards = Array.from(document.querySelectorAll('.menu-card[data-index]'));
-        const heroVisual = document.querySelector('.hero-visual');
-        const heroPhoto = document.getElementById('heroPhoto');
-        const heroPhotoPlaceholder = document.getElementById('heroPhotoPlaceholder');
-        const heroBadgePrice = document.getElementById('heroBadgePrice');
-        const heroCategory = document.getElementById('heroCategory');
-        const heroScript = document.getElementById('heroScript');
-        const heroBold = document.getElementById('heroBold');
-        const heroDesc = document.getElementById('heroDesc');
-        const heroOrderForm = document.getElementById('heroOrderForm');
-        const prev = document.getElementById('menuPrev');
-        const next = document.getElementById('menuNext');
-
-        let current = 0;
-        let timer = null;
-        const intervalMs = 2000;
-
-        function apply(index) {
-            const item = items[index];
-            if (!item) return;
-            current = index;
-
-            if (heroPhoto && heroPhotoPlaceholder) {
-                if (item.image) {
-                    heroPhoto.src = item.image;
-                    heroPhoto.alt = item.name;
-                    heroPhoto.style.display = 'block';
-                    heroPhotoPlaceholder.style.display = 'none';
-                } else {
-                    heroPhoto.src = '';
-                    heroPhoto.style.display = 'none';
-                    heroPhotoPlaceholder.style.display = 'flex';
-                }
-            }
-            if (heroBadgePrice) heroBadgePrice.textContent = item.price_formatted;
-            if (heroCategory) heroCategory.textContent = item.category;
-            if (heroScript) heroScript.textContent = item.script;
-            if (heroBold) heroBold.textContent = item.bold;
-            if (heroDesc) heroDesc.textContent = item.description;
-            if (heroOrderForm) heroOrderForm.action = item.add_url;
-            cards.forEach((card, i) => card.classList.toggle('is-selected', i === index));
+(function(){
+    const items = @json($items);
+    if (!items.length) return;
+    let cur = 0, timer;
+    const hero = document.getElementById('hero');
+    const shot = document.getElementById('heroShot');
+    const shotPh = document.getElementById('heroShotPlaceholder');
+    const name = document.getElementById('heroName');
+    const price = document.getElementById('heroPrice');
+    const desc = document.getElementById('heroDesc');
+    const badge = document.getElementById('heroBadge');
+    const form = document.getElementById('heroOrderForm');
+    function apply(i){
+        cur = (i + items.length) % items.length;
+        const p = items[cur];
+        if (shot && shotPh) {
+            if (p.image) { shot.src = p.image; shot.alt = p.name; shot.style.display='block'; shotPh.style.display='none'; }
+            else { shot.style.display='none'; shotPh.style.display='flex'; }
+        } else if (shot) {
+            if (p.image) { shot.src = p.image; shot.alt = p.name; shot.style.display='block'; }
+            else { shot.style.display='none'; if(shotPh) shotPh.style.display='flex'; }
         }
-
-        function showMenu(index, animate) {
-            const nextIndex = (index + items.length) % items.length;
-            if (!animate || !heroVisual) {
-                apply(nextIndex);
-                return;
-            }
-            heroVisual.classList.add('is-swapping');
-            setTimeout(() => {
-                apply(nextIndex);
-                heroVisual.classList.remove('is-swapping');
-            }, 140);
-        }
-
-        function startAuto() {
-            stopAuto();
-            if (items.length <= 1) return;
-            timer = setInterval(() => showMenu(current + 1, true), intervalMs);
-        }
-        function stopAuto() {
-            if (timer) { clearInterval(timer); timer = null; }
-        }
-
-        cards.forEach((card) => {
-            card.addEventListener('click', (e) => {
-                if (e.target.closest('form')) return;
-                stopAuto();
-                showMenu(Number(card.dataset.index), true);
-                startAuto();
-            });
-            card.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    if (e.target.closest('form')) return;
-                    e.preventDefault();
-                    stopAuto();
-                    showMenu(Number(card.dataset.index), true);
-                    startAuto();
-                }
-            });
-        });
-
-        prev?.addEventListener('click', () => { stopAuto(); showMenu(current - 1, true); startAuto(); });
-        next?.addEventListener('click', () => { stopAuto(); showMenu(current + 1, true); startAuto(); });
-
-        heroVisual?.addEventListener('mouseenter', stopAuto);
-        heroVisual?.addEventListener('mouseleave', startAuto);
-        heroOrderForm?.addEventListener('focusin', stopAuto);
-        heroOrderForm?.addEventListener('focusout', startAuto);
-
-        apply(0);
-        startAuto();
-    })();
+        if(name) name.textContent = p.name;
+        if(price) price.textContent = p.price_formatted;
+        if(desc) desc.textContent = p.description;
+        if(badge) badge.textContent = p.badge || 'Favorit';
+        if(form) form.action = p.add_url;
+    }
+    function go(i){
+        hero.classList.add('swap');
+        clearTimeout(timer);
+        timer = setTimeout(function(){ apply(i); hero.classList.remove('swap'); }, 220);
+    }
+    document.getElementById('heroPrev')?.addEventListener('click', ()=>go(cur-1));
+    document.getElementById('heroNext')?.addEventListener('click', ()=>go(cur+1));
+    items.forEach(p=>{ if(p.image){ const im=new Image(); im.src=p.image; } });
+    apply(0);
+})();
 </script>
 @endpush

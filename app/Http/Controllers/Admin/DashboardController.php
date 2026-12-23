@@ -15,7 +15,11 @@ class DashboardController extends Controller
             ->where('status', '!=', 'cancelled')
             ->sum('total_price');
         $menuCount = Menu::count();
+        $latestOrders = Order::with('items.menu')->latest()->take(8)->get();
+        $pendingCount = Order::where('status', 'pending')->count();
+        $cookingCount = Order::where('status', 'cooking')->count();
+        $readyCount = Order::where('status', 'ready')->count();
 
-        return view('admin.dashboard', compact('todayOrders', 'todayRevenue', 'menuCount'));
+        return view('admin.dashboard', compact('todayOrders', 'todayRevenue', 'menuCount', 'latestOrders', 'pendingCount', 'cookingCount', 'readyCount'));
     }
 }

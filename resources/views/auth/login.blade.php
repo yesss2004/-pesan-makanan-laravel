@@ -1,112 +1,32 @@
 @extends('layouts.app')
-
 @section('title', 'Login Admin')
-
 @push('styles')
 <style>
-    .auth-page { padding: 48px 0 24px; }
-    .auth-card {
-        max-width: 480px;
-        margin: 0 auto;
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 28px;
-        padding: 32px;
-        box-shadow: var(--shadow-soft);
-    }
-    .auth-kicker {
-        font-size: 0.76rem;
-        font-weight: 700;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        color: var(--ink-muted);
-        margin-bottom: 10px;
-    }
-    .auth-title {
-        font-family: 'Playfair Display', Georgia, serif;
-        font-size: 2.2rem;
-        line-height: 1.1;
-        margin-bottom: 8px;
-        color: var(--ink);
-    }
-    .auth-sub { color: var(--ink-muted); font-size: 0.94rem; margin-bottom: 24px; line-height: 1.7; }
-    .field { margin-bottom: 16px; }
-    .field label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 8px; color: var(--ink); }
-    .field input[type="email"],
-    .field input[type="password"] {
-        width: 100%;
-        padding: 13px 16px;
-        border-radius: 14px;
-        border: 1px solid var(--line);
-        background: #FCFAF8;
-        outline: none;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .field input:focus {
-        border-color: #d1c7be;
-        box-shadow: 0 0 0 4px rgba(232, 207, 194, 0.2);
-    }
-    .field-error { margin-top: 8px; color: #A14A42; font-size: 0.82rem; }
-    .remember-row { display: flex; align-items: center; gap: 10px; margin: 6px 0 22px; font-size: 0.88rem; color: var(--ink-muted); }
-    .remember-row input { width: 16px; height: 16px; accent-color: #C9A89A; }
-    .btn-primary {
-        width: 100%;
-        padding: 14px 20px;
-        border-radius: 999px;
-        border: none;
-        background: var(--ink);
-        color: #fff;
-        font-size: 0.95rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(44,44,44,0.12); }
-    .auth-note { margin-top: 18px; font-size: 0.82rem; color: var(--ink-muted); line-height: 1.7; text-align: center; }
-    @media (max-width: 640px) {
-        .auth-card { padding: 24px 20px; }
-        .auth-title { font-size: 1.9rem; }
-    }
+.auth-page{padding:48px 0 24px}.auth-card{max-width:480px;margin:0 auto;background:var(--color-surface);border:1px solid var(--color-line);border-radius:28px;padding:32px;box-shadow:0 10px 30px rgba(74,55,40,.08)}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--color-ink-soft);margin-bottom:10px}
+.auth-title{font:700 35px/1.1 var(--font-serif);margin-bottom:8px;color:var(--color-ink)}
+.auth-sub{color:var(--color-ink-soft);font-size:15px;margin-bottom:24px;line-height:1.7}
+.field{margin-bottom:16px}.field label{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:var(--color-ink)}
+.field input{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--color-line);background:var(--color-field);font:400 15px var(--font-body)}
+.field input:focus{outline:3px solid var(--color-yellow-soft);border-color:#d1c7be}
+.err{margin-top:8px;color:#A14A42;font-size:13px}
+.remember{display:flex;align-items:center;gap:10px;margin:6px 0 22px;font-size:14px;color:var(--color-ink-soft)}.remember input{width:16px;height:16px;accent-color:#C9A89A}
+.btn{width:100%;padding:14px 20px;border-radius:999px;border:0;background:var(--color-ink);color:#fff;font-size:15px;font-weight:600;cursor:pointer}.btn:hover{opacity:.92}
+.note{margin-top:18px;font-size:13px;color:var(--color-ink-soft);line-height:1.7;text-align:center}
 </style>
 @endpush
-
 @section('content')
-<div class="auth-page">
-    <div class="container">
-        <div class="auth-card">
-            <p class="auth-kicker">Area Admin</p>
-            <h1 class="auth-title">Masuk</h1>
-            <p class="auth-sub">Gunakan akun admin untuk mengelola menu dan pesanan.</p>
-
-            <form method="POST" action="{{ route('login.store') }}">
-                @csrf
-
-                <div class="field">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="email" placeholder="admin@example.com">
-                    @error('email')
-                        <p class="field-error">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="field">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Masukkan password">
-                    @error('password')
-                        <p class="field-error">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <label class="remember-row">
-                    <input type="checkbox" name="remember" value="1" {{ old('remember') ? 'checked' : '' }}>
-                    <span>Ingat saya</span>
-                </label>
-
-                <button type="submit" class="btn-primary">Masuk ke Dashboard</button>
-            </form>
-
-            <p class="auth-note">Demo admin: <strong>admin@example.com</strong> / <strong>password</strong></p>
-        </div>
-    </div>
-</div>
+<div class="auth-page"><div class="container"><div class="auth-card">
+    <p class="kicker">Area Admin</p>
+    <h1 class="auth-title">Masuk</h1>
+    <p class="auth-sub">Gunakan akun admin untuk mengelola menu dan pesanan.</p>
+    <form method="POST" action="{{ route('login.store') }}">
+        @csrf
+        <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="email" placeholder="admin@example.com">@error('email')<p class="err">{{ $message }}</p>@enderror</div>
+        <div class="field"><label for="password">Password</label><input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Masukkan password">@error('password')<p class="err">{{ $message }}</p>@enderror</div>
+        <label class="remember"><input type="checkbox" name="remember" value="1" {{ old('remember') ? 'checked' : '' }}><span>Ingat saya</span></label>
+        <button type="submit" class="btn">Masuk ke Dashboard</button>
+    </form>
+    <p class="note">Demo admin: <strong>admin@example.com</strong> / <strong>password</strong></p>
+</div></div></div>
 @endsection
