@@ -7,9 +7,21 @@ use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
+    public static function withImages(array $cart): array
+    {
+        // Isi ulang foto dari database untuk item yang sudah ada di sesi sebelum foto disimpan di keranjang.
+        $menuImages = Menu::whereIn('id', array_column($cart, 'menu_id'))->pluck('image', 'id');
+        foreach ($cart as $key => $item) {
+            if (empty($item['image']) && $menuImages->has($item['menu_id'])) {
+                $cart[$key]['image'] = $menuImages[$item['menu_id']];
+            }
+        }
+        return $cart;
+    }
+
     public function index()
     {
-        $cart = session('cart', []);
+        $cart = self::withImages(session('cart', []));
         $total = collect($cart)->sum(fn($item) => $item['price'] * $item['quantity']);
         return view('customer.cart', compact('cart', 'total'));
     }
@@ -24,6 +36,7 @@ class CartController extends Controller
 
         if (isset($cart[$key])) {
             $cart[$key]['quantity'] += $qty;
+            $cart[$key]['image'] = $menu->image;
             if ($request->filled('notes')) {
                 $cart[$key]['notes'] = $request->notes;
             }
@@ -32,6 +45,7 @@ class CartController extends Controller
                 'menu_id' => $menu->id,
                 'name' => $menu->name,
                 'price' => $menu->price,
+                'image' => $menu->image,
                 'quantity' => $qty,
                 'notes' => $request->input('notes'),
             ];

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\MenuManageController;
 use App\Http\Controllers\Admin\OrderManageController;
 use App\Http\Controllers\Auth\LoginController;
@@ -40,4 +41,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('menus', MenuManageController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::get('/orders', [OrderManageController::class, 'index'])->name('orders.index');
     Route::patch('/orders/{order}/status', [OrderManageController::class, 'updateStatus'])->name('orders.status');
+    Route::get('/finance', [FinanceController::class, 'index'])->name('finance.index');
+    Route::post('/finance/expense', [FinanceController::class, 'storeExpense'])->name('finance.expense');
 });

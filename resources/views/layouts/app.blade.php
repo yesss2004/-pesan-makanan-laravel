@@ -35,7 +35,7 @@
         .shop-brand { display:flex; align-items:center; gap:10px; justify-self:start; min-width:0; }
         .shop-brand img { width:52px; height:52px; border-radius:50%; object-fit:cover; background:#fff; flex:none; }
         .shop-brand b { font:800 28px/1.2 var(--font-display); letter-spacing:-.045em; color:var(--color-olive); white-space:nowrap; }
-        .shop-nav { display:flex; gap:28px; font-size:14px; font-weight:600; justify-self:center; align-items:center; flex-wrap:wrap; }
+        .shop-nav { display:flex; gap:36px; font-size:14px; font-weight:600; justify-self:center; align-items:center; flex-wrap:wrap; }
         .shop-nav a { color:var(--color-ink); padding:4px 0; }
         .shop-nav a:hover, .shop-nav a.active { color:var(--color-olive); }
         .shop-cart { justify-self:end; display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border-radius:999px; background:var(--color-yellow); font-size:14px; font-weight:700; color:var(--color-ink); white-space:nowrap; }
@@ -54,11 +54,12 @@
         .fb .cols{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.2fr;gap:32px;padding:44px 40px 24px;font-size:14px}
         .fb .lg{display:flex;align-items:center;gap:12px;margin-bottom:12px}
         .fb .lg img{width:56px;height:56px;border-radius:50%;object-fit:cover}
-        .fb .lg span{font:800 28px/1.2 var(--font-display);letter-spacing:-.045em}
+        .fb .lg span{font:400 26px/1.3 var(--font-script)}
+        .fb .lg span b{font:800 28px/1.2 var(--font-display);letter-spacing:-.045em}
         .fb .br p{max-width:300px;opacity:.8}
         .fb h4{font:800 17px/1.3 var(--font-display);color:var(--color-yellow);margin-bottom:12px}
         .fb .cols p{line-height:2}
-        .fb .big{text-align:center;white-space:nowrap;font:800 168px/1.15 var(--font-display);letter-spacing:-.045em;color:var(--color-olive);padding:0 20px 34px}
+        .fb .big{text-align:center;white-space:nowrap;font:800 168px/1.15 var(--font-display);letter-spacing:-.045em;color:var(--color-olive);padding:0 0 34px}
         .fb .cp{display:flex;justify-content:space-between;gap:16px;padding:16px 40px 22px;border-top:1px solid rgba(255,255,255,.14);font-size:12px;opacity:.75;flex-wrap:wrap}
 
         @media (max-width: 1024px) {
@@ -116,8 +117,8 @@
             </a>
             <nav class="shop-nav" aria-label="Navigasi utama">
                 <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
-                <a href="{{ route('cart.index') }}" class="{{ request()->routeIs('cart.*') ? 'active' : '' }}">Keranjang</a>
-                <a href="{{ route('checkout.create') }}" class="{{ request()->routeIs('checkout.*') || request()->routeIs('orders.*') ? 'active' : '' }}">Checkout</a>
+                <a href="{{ route('home') }}#menu-list">Menu</a>
+                <a href="{{ route('checkout.create') }}" class="{{ request()->routeIs('checkout.*') || request()->routeIs('orders.*') || request()->routeIs('cart.*') ? 'active' : '' }}">Checkout</a>
                 @if(auth()->check() && auth()->user()->is_admin)
                     <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.*') ? 'active' : '' }}">Admin</a>
                 @endif
@@ -149,7 +150,7 @@
             <div class="br">
                 <div class="lg">
                     <img src="{{ asset('images/logo.jpeg') }}" alt="Logo Dapur Cerita">
-                    <span>Dapur Cerita</span>
+                    <span><b>Dapur Cerita</b></span>
                 </div>
                 <p>Jajanan kekinian: risol, dimsum, dan chikuwa yang dibuat segar.</p>
             </div>

@@ -11,7 +11,7 @@ class OrderController extends Controller
 {
     public function create()
     {
-        $cart = session('cart', []);
+        $cart = CartController::withImages(session('cart', []));
         if (empty($cart)) {
             return redirect()->route('home')->with('error', 'Keranjang masih kosong.');
         }

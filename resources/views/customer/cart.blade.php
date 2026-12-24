@@ -76,7 +76,7 @@ h1.page-title{font:800 60px/1.1 var(--font-display);letter-spacing:-.04em;color:
                             @if($img)
                                 <img src="{{ $img }}" alt="{{ $item['name'] }}">
                             @else
-                                <div class="ph">No image</div>
+                                <div class="ph">Foto belum tersedia</div>
                             @endif
                             <div>
                                 <h3>{{ $item['name'] }}</h3>

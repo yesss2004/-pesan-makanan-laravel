@@ -37,6 +37,7 @@
 <style>
     .hero { position:relative; height:640px; max-width:1280px; margin:0 auto; overflow:hidden; }
     .hero-title { position:absolute; top:0; left:0; width:100%; text-align:center; white-space:nowrap; font:800 176px/1.2 var(--font-display); letter-spacing:-.045em; color:var(--color-olive); pointer-events:none; }
+    .hero-shadow { position:absolute; left:410px; top:500px; width:460px; height:44px; border-radius:50%; background:radial-gradient(closest-side,rgba(74,55,40,.28),rgba(74,55,40,0)); pointer-events:none; }
     .hero-shot { position:absolute; left:390px; top:128px; width:500px; height:500px; border-radius:50%; object-fit:cover; border:10px solid var(--color-surface); box-shadow:0 18px 40px rgba(74,55,40,.28); transition:opacity .22s,transform .3s; background:#efe9e3; }
     .hero-shot.placeholder { display:flex; align-items:center; justify-content:center; color:#a79d94; font-size:16px; text-align:center; padding:24px; }
     .swap .hero-shot { opacity:0; transform:rotate(-20deg) scale(.92); }
@@ -59,6 +60,13 @@
     .bands { position:relative; height:150px; overflow:hidden; }
     .band { position:absolute; left:-60px; width:1400px; height:66px; display:flex; align-items:center; gap:26px; white-space:nowrap; font-family:var(--font-display); font-size:27px; font-weight:800; text-transform:uppercase; padding-left:30px; }
     .band i { font-style:normal; font-size:20px; }
+    .band { overflow:hidden; padding-left:0; }
+    .track,.set { display:flex; flex:none; align-items:center; gap:26px; }
+    .track { gap:0; animation:run 70s linear infinite; }
+    .set { padding-right:26px; }
+    .band+.band .track { animation-direction:reverse; }
+    @keyframes run { to { transform:translateX(-50%); } }
+    @media (prefers-reduced-motion:reduce) { .track { animation:none; } }
     .menu-wrap { padding:44px 40px 56px; max-width:1280px; margin:0 auto; }
     .menu-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:40px; gap:20px; flex-wrap:wrap; }
     .menu-head-left { display:flex; align-items:center; gap:16px; }
@@ -138,6 +146,7 @@
 @section('content')
 <section class="hero {{ $items->count() ? '' : '' }}" id="hero">
     <h1 class="hero-title">Super Renyah</h1>
+    <div class="hero-shadow" aria-hidden="true"></div>
     @if($featured && $featured['image'])
         <img class="hero-shot" id="heroShot" src="{{ $featured['image'] }}" alt="{{ $featured['name'] }}">
     @elseif($featured)
@@ -148,14 +157,14 @@
     @endif
     <div class="hero-badge"><span id="heroBadge">{{ $featured['badge'] ?? 'Enak!' }}</span></div>
     @if($items->count() > 1)
-        <button class="arrow prev" id="heroPrev" type="button" aria-label="Produk sebelumnya">â€¹</button>
-        <button class="arrow next" id="heroNext" type="button" aria-label="Produk berikutnya">â€º</button>
+        <button class="arrow prev" id="heroPrev" type="button" aria-label="Produk sebelumnya">‹</button>
+        <button class="arrow next" id="heroNext" type="button" aria-label="Produk berikutnya">›</button>
     @endif
     <div class="hero-info">
         <p class="name" id="heroName">{{ $featured['name'] ?? 'Menu Dapur Cerita' }}</p>
         <p class="price" id="heroPrice">{{ $featured['price_formatted'] ?? '' }}</p>
         <p class="desc" id="heroDesc">{{ $featured['description'] ?? 'Pilih menu favoritmu.' }}</p>
-        <p class="rating"><span class="stars">â˜…â˜…â˜…â˜…â˜…</span> 4.8/5 Â· Favorit pelanggan</p>
+        <p class="rating"><span class="stars">★★★★★</span> 4.8/5 · Favorit pelanggan</p>
     </div>
     <div class="hero-cta">
         @if($featured)
@@ -170,8 +179,8 @@
 </section>
 
 <div class="bands" aria-hidden="true">
-    <div class="band" style="top:36px;transform:rotate(2.6deg);background:var(--color-yellow);color:var(--color-ink)"><span>Gurih</span><i>âœ¶</i><span>Renyah</span><i>âœ¶</i><span>Lumer</span><i>âœ¶</i><span>Hangat</span><i>âœ¶</i><span>Pedas &amp; Gurih</span><i>âœ¶</i><span>Street Food</span><i>âœ¶</i><span>Gurih</span><i>âœ¶</i><span>Renyah</span></div>
-    <div class="band" style="top:44px;transform:rotate(-2.6deg);background:var(--color-ink);color:var(--color-surface)"><span>Risol</span><i style="color:var(--color-yellow)">âœ¶</i><span>Dimsum</span><i style="color:var(--color-yellow)">âœ¶</i><span>Chikuwa</span><i style="color:var(--color-yellow)">âœ¶</i><span>Jajanan Kekinian</span><i style="color:var(--color-yellow)">âœ¶</i><span>Dibuat Segar</span><i style="color:var(--color-yellow)">âœ¶</i><span>Risol</span><i style="color:var(--color-yellow)">âœ¶</i><span>Dimsum</span></div>
+    <div class="band" style="top:36px;transform:rotate(2.6deg);background:var(--color-yellow);color:var(--color-ink)"><span>Gurih</span><i>✶</i><span>Renyah</span><i>✶</i><span>Lumer</span><i>✶</i><span>Hangat</span><i>✶</i><span>Pedas &amp; Gurih</span><i>✶</i><span>Street Food</span><i>✶</i><span>Gurih</span><i>✶</i><span>Renyah</span></div>
+    <div class="band" style="top:44px;transform:rotate(-2.6deg);background:var(--color-ink);color:var(--color-surface)"><span>Risol</span><i style="color:var(--color-yellow)">✶</i><span>Dimsum</span><i style="color:var(--color-yellow)">✶</i><span>Chikuwa</span><i style="color:var(--color-yellow)">✶</i><span>Jajanan Kekinian</span><i style="color:var(--color-yellow)">✶</i><span>Dibuat Segar</span><i style="color:var(--color-yellow)">✶</i><span>Risol</span><i style="color:var(--color-yellow)">✶</i><span>Dimsum</span></div>
 </div>
 
 <section class="menu-wrap" id="menu-list">
@@ -203,7 +212,7 @@
                             @endif
                         </div>
                         <span class="st"><b>{{ $item['badge'] }}</b></span>
-                        <p class="rt">â˜…â˜…â˜…â˜…â˜…</p>
+                        <p class="rt">★★★★★</p>
                         <h3>{{ $item['name'] }}</h3>
                         <p class="d">{{ \Illuminate\Support\Str::limit($item['description'], 90) }}</p>
                         <div class="b">
@@ -262,9 +271,15 @@
     }
     document.getElementById('heroPrev')?.addEventListener('click', ()=>go(cur-1));
     document.getElementById('heroNext')?.addEventListener('click', ()=>go(cur+1));
+    document.addEventListener('keydown', (e)=>{ if(e.key==='ArrowLeft') go(cur-1); if(e.key==='ArrowRight') go(cur+1); });
     items.forEach(p=>{ if(p.image){ const im=new Image(); im.src=p.image; } });
     apply(0);
 })();
+document.querySelectorAll('.band').forEach(function(b){
+    if(b.querySelector('.track')) return;
+    var h=b.innerHTML+b.querySelector('i').outerHTML, s='<div class="set">'+h+h+'</div>';
+    b.innerHTML='<div class="track">'+s+s+'</div>';
+});
 </script>
 @endpush
 

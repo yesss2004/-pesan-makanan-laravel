@@ -109,7 +109,7 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{outline:3px soli
             @foreach($cart as $item)
                 @php $img = $resolveImage($item['image'] ?? null); @endphp
                 <div class="s">
-                    @if($img)<img src="{{ $img }}" alt="">@else<div class="ph">No img</div>@endif
+                    @if($img)<img src="{{ $img }}" alt="">@else<div class="ph">Foto belum tersedia</div>@endif
                     <div><b>{{ $item['name'] }}</b><small>{{ $item['quantity'] }} × Rp {{ number_format($item['price'], 0, ',', '.') }}</small>@if(!empty($item['notes']))<small>Catatan: {{ $item['notes'] }}</small>@endif</div>
                     <b>Rp {{ number_format($item['price'] * $item['quantity'], 0, ',', '.') }}</b>
                 </div>
