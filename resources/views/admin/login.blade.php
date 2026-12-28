@@ -36,7 +36,7 @@
         .remember input{appearance:none;-webkit-appearance:none;width:16px;height:16px;flex:none;border-radius:4px;background:var(--color-olive);cursor:pointer;position:relative}
         .remember input:checked::after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
         .remember input:not(:checked){background:transparent;border:1.5px solid var(--color-line)}
-        .btn{display:flex;align-items:center;justify-content:center;width:100%;height:54px;border:0;border-radius:12px;background:var(--color-olive);color:var(--color-surface);font:600 15px var(--font-body)}
+        .btn{display:flex;align-items:center;justify-content:center;width:100%;height:54px;border:0;border-radius:12px;background:var(--color-olive);color:var(--color-surface);font:600 15px/1.6 var(--font-body)}
         .btn:hover{background:var(--color-olive-dark)}
         .or{display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px;color:var(--color-ink-soft);margin:20px 0 18px}
         .or i{width:60px;height:1px;background:var(--color-line)}
@@ -44,7 +44,7 @@
         .soc span{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
         .soc img{width:22px;height:22px}
         .back{margin-top:30px;font-size:13px;color:var(--color-ink-soft);text-align:center}
-        .back a{color:var(--color-ink);font-weight:600;text-decoration:underline}
+        .back a{color:var(--color-olive-dark);font-weight:600;text-decoration:underline}
         .demo{margin-top:8px;font-size:12px;color:var(--color-ink-soft);text-align:center}
         aside{position:relative;width:640px;flex:1 1 640px;height:880px;min-height:100vh;overflow:hidden;background:#000}
         aside>img{position:absolute;left:-40px;bottom:80px;width:720px;max-width:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 84%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 84%,transparent)}

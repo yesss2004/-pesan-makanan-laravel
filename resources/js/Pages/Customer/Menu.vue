@@ -17,6 +17,9 @@ function rp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID') }
 function add(menu) {
   router.post(`/cart/add/${menu.id}`, {}, { preserveScroll: true })
 }
+function openDetail(menu) {
+  router.get(`/menu/${menu.id}`)
+}
 function filterBy(cat) {
   router.get('/menu', { category: cat || undefined, search: props.filters?.search || undefined }, { preserveState: true, preserveScroll: true })
 }
@@ -48,7 +51,7 @@ function search(e) {
       </div>
 
       <div class="grid">
-        <article v-for="m in menus" :key="m.id" class="card" :class="{ off: !m.is_available }">
+        <article v-for="m in menus" :key="m.id" class="card" :class="{ off: !m.is_available }" role="button" tabindex="0" @click="openDetail(m)" @keydown.enter.prevent="openDetail(m)" @keydown.space.prevent="openDetail(m)">
           <div class="photo-wrap">
             <img :src="img(m.image)" :alt="m.name" class="photo">
             <span v-if="!m.is_available" class="badge-off">Habis</span>
@@ -63,7 +66,7 @@ function search(e) {
                 <p class="price">{{ rp(m.price) }}</p>
                 <p class="meta">{{ m.category?.name || 'Menu' }}</p>
               </div>
-              <button v-if="m.is_available" class="add" @click="add(m)">+ Tambah</button>
+              <button v-if="m.is_available" type="button" class="add" @click.stop="add(m)">+ Tambah</button>
               <span v-else class="add disabled">Habis</span>
             </div>
           </div>
@@ -91,7 +94,7 @@ h1{margin:0;font:800 48px/1.1 var(--font-display);color:var(--color-olive);lette
 .cat{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--color-line);background:#fff;color:var(--color-ink-soft);font:600 13px/1 var(--font-body);cursor:pointer}
 .cat.on{background:var(--color-olive);border-color:var(--color-olive);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-.card{background:var(--color-surface);border:1px solid rgba(24,21,17,.06);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card{background:var(--color-surface);border:1px solid rgba(24,21,17,.06);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;min-width:0;cursor:pointer}
 .photo-wrap{position:relative;background:#efe5d8;aspect-ratio:1/1;overflow:hidden}
 .photo{width:100%;height:100%;object-fit:cover;display:block}
 .card.off .photo{filter:grayscale(.15) brightness(.92)}

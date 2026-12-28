@@ -4,7 +4,7 @@ import { Head, Link, useForm } from '@inertiajs/vue3'
 const form = useForm({
   email: '',
   password: '',
-  remember: false,
+  remember: true,
 })
 
 function submit() {
@@ -29,10 +29,10 @@ function submit() {
 
         <form @submit.prevent="submit">
           <label class="label" for="email">Email</label>
-          <input id="email" v-model="form.email" class="f" type="email" placeholder="admin@dapurcerita.com" autocomplete="email" required>
+          <input id="email" v-model="form.email" class="f" type="email" placeholder="Example@email.com" autocomplete="email" required>
 
           <label class="label" for="password">Password</label>
-          <input id="password" v-model="form.password" class="f" type="password" placeholder="Password" autocomplete="current-password" required>
+          <input id="password" v-model="form.password" class="f" type="password" placeholder="*******" autocomplete="current-password" required>
 
           <div v-if="form.errors.email" class="err">{{ form.errors.email }}</div>
 
@@ -63,7 +63,7 @@ function submit() {
         </div>
 
         <p class="back">Bukan admin? <Link href="/" class="back-link">Kembali ke beranda</Link></p>
-        <p class="demo">Demo: <strong>admin@dapurcerita.com</strong> / <strong>Rahasia123</strong></p>
+        <p class="demo">Demo: <strong>admin@example.com</strong> / <strong>password</strong></p>
       </div>
     </main>
 
@@ -130,7 +130,6 @@ function submit() {
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid var(--color-line);
-  background: #fff;
 }
 .brand-name {
   font: 800 28px/1 var(--font-display);
@@ -170,8 +169,7 @@ h1 {
 }
 .f::placeholder { color: var(--color-ink-soft); }
 .f:focus {
-  border-color: #d8ccb8;
-  box-shadow: 0 0 0 3px rgba(244,166,35,.12);
+  border-color: var(--color-olive);
 }
 .err {
   margin: -4px 0 14px;
@@ -220,7 +218,7 @@ h1 {
   border-radius: 12px;
   background: var(--color-olive);
   color: #fff;
-  font: 600 15px/1.5 var(--font-body);
+  font: 600 15px/1.6 var(--font-body);
   cursor: pointer;
 }
 .btn-olive:disabled { opacity: .75; cursor: default; }
@@ -281,7 +279,8 @@ h1 {
   position: absolute;
   left: -40px;
   bottom: 80px;
-  width: min(720px, calc(100% + 80px));
+  width: 720px;
+  max-width: none;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 84%, transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 84%, transparent);
 }

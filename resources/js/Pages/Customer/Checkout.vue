@@ -6,6 +6,8 @@ import CustomerLayout from '../../Layouts/CustomerLayout.vue'
 const props = defineProps({
   cart: Object,
   total: Number,
+  direct: Boolean,
+  direct_menu: Number,
 })
 
 const items = computed(() => Object.values(props.cart || {}))
@@ -14,6 +16,7 @@ const form = useForm({
   phone: '',
   address_or_table: '',
   payment_method: 'COD',
+  direct_menu: props.direct_menu ?? null,
 })
 const receive = ref('meja')
 
@@ -33,8 +36,10 @@ function submit() {
   <Head title="Checkout" />
   <CustomerLayout>
     <main class="c">
-      <div class="steps"><span class="ok"><i>✓</i>Keranjang</span><hr><span class="on"><i>2</i>Data &amp; Pembayaran</span><hr><span><i>3</i>Selesai</span></div>
+      <div v-if="direct" class="steps-direct">Pesan langsung · 1 Data &amp; Pembayaran → 2 Selesai</div>
+      <div v-else class="steps"><span class="ok"><i>✓</i>Keranjang</span><hr><span class="on"><i>2</i>Data &amp; Pembayaran</span><hr><span><i>3</i>Selesai</span></div>
       <h1>Checkout</h1>
+      <p v-if="direct" class="info">Hanya item ini yang dipesan. Isi keranjangmu tidak berubah.</p>
       <form class="grid" @submit.prevent="submit">
         <div>
           <div class="card">
@@ -80,7 +85,8 @@ function submit() {
         <aside class="card" style="margin-bottom:0">
           <div style="display:flex;justify-content:space-between;align-items:baseline">
             <h2 style="margin-bottom:6px">Pesananmu</h2>
-            <Link href="/cart" style="font-size:14px;font-weight:600;color:var(--color-olive-dark)">Ubah</Link>
+            <Link v-if="!direct" href="/cart" style="font-size:14px;font-weight:600;color:var(--color-olive-dark)">Ubah</Link>
+            <Link v-else :href="`/menu/${direct_menu}`" style="font-size:14px;font-weight:600;color:var(--color-olive-dark)">Kembali</Link>
           </div>
           <div v-for="item in items" :key="item.menu_id" class="s">
             <img v-if="resolveImage(item.image)" :src="resolveImage(item.image)" :alt="item.name">
@@ -105,6 +111,9 @@ function submit() {
 .c{width:1200px;max-width:calc(100% - 48px);margin:0 auto;padding:12px 0 72px}
 .steps{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;color:var(--color-ink-soft);margin-bottom:24px;flex-wrap:wrap}.steps span{display:flex;align-items:center;gap:8px}.steps i{font-style:normal;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--color-ink-soft);display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}.steps .on{color:var(--color-ink)}.steps .on i{background:var(--color-ink);border-color:var(--color-ink);color:var(--color-surface)}.steps .ok i{background:var(--color-olive);border-color:var(--color-olive);color:var(--color-surface)}.steps hr{width:56px;border:0;border-top:1.5px solid var(--color-line);flex:none}
 h1{font:800 60px/1.1 var(--font-display);letter-spacing:-.04em;color:var(--color-olive);margin-bottom:24px}
+.steps-direct{font-size:14px;font-weight:700;color:var(--color-ink-soft);margin-bottom:12px}
+.steps-direct + h1{margin-bottom:12px}
+.info{display:inline-block;margin-bottom:20px;padding:10px 16px;border-radius:12px;background:var(--color-yellow-soft);font-size:14px;font-weight:600}
 .grid{display:grid;grid-template-columns:1fr 400px;gap:28px;align-items:start}
 .card{background:var(--color-surface);border:1px solid var(--color-line);border-radius:24px;padding:28px;margin-bottom:20px}
 h2{font:800 22px/1.3 var(--font-display);margin-bottom:18px}

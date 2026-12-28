@@ -61,8 +61,16 @@ function resetTimer() {
   if (items.value.length > 1) timer = setInterval(() => go(1), 4500)
 }
 
-function addToCart(menuId, redirectTo = null) {
-  router.post(`/cart/add/${menuId}`, redirectTo ? { redirect_to: redirectTo } : {}, { preserveScroll: true })
+function addToCart(menuId) {
+  router.post(`/cart/add/${menuId}`, {}, { preserveScroll: true })
+}
+
+function orderNow(menuId) {
+  router.get(`/checkout?menu=${menuId}`)
+}
+
+function openDetail(menuId) {
+  router.get(`/menu/${menuId}`)
 }
 
 function staggerStyle(index) {
@@ -93,8 +101,8 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
         <p class="rating"><span class="stars">★★★★★</span> 4.8/5 · Favorit pelanggan</p>
       </div>
       <div class="hero-cta">
-        <button class="btn" data-variant="dark" data-width="auto" type="button" @click="addToCart(featured.id, 'checkout')"><span>Pesan Sekarang</span></button>
-        <button class="btn" data-variant="soft" data-width="auto" type="button" @click="addToCart(featured.id)"><span>Masukkan ke Keranjang</span></button>
+        <button class="btn" data-variant="dark" data-width="auto" type="button" :disabled="!featured.is_available" @click="orderNow(featured.id)"><span>Pesan Sekarang</span></button>
+        <button class="btn" data-variant="soft" data-width="auto" type="button" :disabled="!featured.is_available" @click="addToCart(featured.id)"><span>Masukkan ke Keranjang</span></button>
       </div>
     </section>
 
@@ -131,11 +139,11 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
           class="lc"
           :data-tone="menu.tone"
           :style="staggerStyle(index)"
-          @click="addToCart(menu.id)"
+          @click="openDetail(menu.id)"
           role="button"
           tabindex="0"
-          @keydown.enter.prevent="addToCart(menu.id)"
-          @keydown.space.prevent="addToCart(menu.id)"
+          @keydown.enter.prevent="openDetail(menu.id)"
+          @keydown.space.prevent="openDetail(menu.id)"
         >
           <div class="ph">
             <img v-if="menu.image" :src="menu.image" :alt="menu.name">
@@ -175,6 +183,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
 .hero-cta { position:absolute; right:40px; top:440px; display:flex; flex-direction:column; align-items:flex-end; gap:12px; }
 .btn { box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; padding:11px 20px; border-radius:999px; border:1px solid transparent; font:600 14px/1.6 var(--font-body); white-space:nowrap; background:var(--color-ink); color:var(--color-surface); cursor:pointer; }
 .btn[data-variant="soft"] { background:var(--color-surface); border-color:var(--color-line); color:var(--color-ink); }
+.btn:disabled { opacity:.45; cursor:not-allowed; }
 .arrow { position:absolute; top:346px; width:60px; height:60px; border-radius:50%; border:1.5px solid var(--color-ink); background:var(--color-surface); color:var(--color-ink); font:600 30px/1 var(--font-body); cursor:pointer; z-index:3; }
 .arrow:hover { background:var(--color-ink); color:var(--color-surface); }
 .bands { position:relative; height:150px; overflow:hidden; }

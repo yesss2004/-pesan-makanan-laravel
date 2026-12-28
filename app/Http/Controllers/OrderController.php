@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Menu;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -10,9 +11,32 @@ use Inertia\Inertia;
 
 class OrderController extends Controller
 {
-    public function create()
+    private function directCart(int $menuId): array
     {
-        $cart = CartController::withImages(session('cart', []));
+        $menu = Menu::findOrFail($menuId);
+        abort_unless($menu->is_available, 422, 'Menu sedang habis.');
+
+        return [
+            (string) $menu->id => [
+                'menu_id' => $menu->id,
+                'name' => $menu->name,
+                'price' => $menu->price,
+                'image' => $menu->image,
+                'quantity' => 1,
+                'notes' => null,
+            ],
+        ];
+    }
+
+    public function create(Request $request)
+    {
+        $directMenuId = $request->integer('menu');
+        $direct = $directMenuId > 0;
+
+        $cart = $direct
+            ? $this->directCart($directMenuId)
+            : CartController::withImages(session('cart', []));
+
         if (empty($cart)) {
             return redirect()->route('home')->with('error', 'Keranjang masih kosong.');
         }
@@ -20,6 +44,8 @@ class OrderController extends Controller
         return Inertia::render('Customer/Checkout', [
             'cart' => $cart,
             'total' => $total,
+            'direct' => $direct,
+            'direct_menu' => $direct ? $directMenuId : null,
         ]);
     }
 
@@ -30,9 +56,14 @@ class OrderController extends Controller
             'phone' => 'required|string|max:30',
             'address_or_table' => 'required|string|max:255',
             'payment_method' => 'required|in:COD,QRIS,Transfer',
+            'direct_menu' => 'nullable|integer|exists:menus,id',
         ]);
 
-        $cart = session('cart', []);
+        $directMenuId = $data['direct_menu'] ?? null;
+        $cart = $directMenuId
+            ? $this->directCart((int) $directMenuId)
+            : session('cart', []);
+
         if (empty($cart)) {
             return redirect()->route('home');
         }
@@ -62,7 +93,9 @@ class OrderController extends Controller
             return $order;
         });
 
-        session()->forget('cart');
+        if (!$directMenuId) {
+            session()->forget('cart');
+        }
 
         $adminWhatsapp = preg_replace('/\D+/', '', (string) env('ADMIN_WHATSAPP', ''));
         $waUrl = null;

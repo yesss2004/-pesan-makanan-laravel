@@ -56,11 +56,7 @@ class CartController extends Controller
 
         session(['cart' => $cart]);
 
-        if ($request->input('redirect_to') === 'checkout') {
-            return redirect()->route('checkout.create')->with('success', "{$menu->name} ditambahkan. Silakan lanjut checkout.");
-        }
-
-        return redirect()->back()->with('success', "{$menu->name} ditambahkan ke keranjang.");
+        return redirect()->route('cart.index')->with('success', "{$menu->name} ditambahkan ke keranjang.");
     }
 
     public function update(Request $request, int $menuId)
