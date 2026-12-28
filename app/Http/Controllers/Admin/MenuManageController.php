@@ -14,7 +14,8 @@ class MenuManageController extends Controller
     {
         $menus = Menu::with('category')->latest()->get();
         $categories = Category::orderBy('name')->get();
-        return Inertia::render('Admin/Menus/Index', compact('menus', 'categories'));
+        $pendingCount = \App\Models\Order::where('status', 'pending')->count();
+        return Inertia::render('Admin/Menus/Index', compact('menus', 'categories', 'pendingCount'));
     }
 
     public function store(Request $request)

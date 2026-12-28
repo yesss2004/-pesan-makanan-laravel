@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { computed } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 
@@ -17,11 +17,11 @@ function isHome() {
   <div>
     <div class="shop-top">
       <span>Dibuat segar untukmu</span>
-      <span class="y">✶</span>
+      <span class="y">·</span>
       <span class="y">Bayar COD, QRIS, atau Transfer</span>
-      <span class="y">✶</span>
+      <span class="y">·</span>
       <span>Risol · Dimsum · Chikuwa</span>
-      <span class="y">✶</span>
+      <span class="y">·</span>
       <span class="y">Pesan: 0858-0874-9693</span>
     </div>
 
@@ -32,7 +32,7 @@ function isHome() {
       </Link>
       <nav class="shop-nav">
         <Link href="/" :class="{ active: isHome() }">Home</Link>
-        <a href="/#menu-list">Menu</a>
+        <Link href="/menu" :class="{ active: current.startsWith('/menu') }">Menu</Link>
         <Link href="/checkout" :class="{ active: current.startsWith('/checkout') }">Checkout</Link>
         <Link v-if="user?.is_admin" href="/admin/dashboard">Admin</Link>
       </nav>
@@ -54,7 +54,7 @@ function isHome() {
     <footer class="fb">
       <div class="cta">
         <h2>Lapar? Pesan sekarang.</h2>
-        <a class="go" href="/#menu-list">Pesan via Website →</a>
+        <Link class="go" href="/menu">Pesan via Website →</Link>
       </div>
       <div class="cols">
         <div class="br">
@@ -67,7 +67,7 @@ function isHome() {
         </div>
         <div>
           <h4>Jelajahi</h4>
-          <p><Link href="/">Home</Link><br><Link href="/cart">Keranjang</Link><br><Link href="/checkout">Checkout</Link></p>
+          <p><Link href="/">Home</Link><br><Link href="/menu">Menu</Link><br><Link href="/cart">Keranjang</Link><br><Link href="/checkout">Checkout</Link></p>
         </div>
         <div>
           <h4>Kontak</h4>

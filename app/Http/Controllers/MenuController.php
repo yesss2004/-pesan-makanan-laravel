@@ -28,4 +28,27 @@ class MenuController extends Controller
             'menus' => $menus,
         ]);
     }
+
+    public function menu(Request $request)
+    {
+        $categories = Category::orderBy('name')->get();
+        $menus = Menu::with('category')
+            ->when($request->category, fn($q, $slug) =>
+                $q->whereHas('category', fn($c) => $c->where('slug', $slug))
+            )
+            ->when($request->search, fn($q, $term) =>
+                $q->where('name', 'like', "%{$term}%")
+            )
+            ->latest()
+            ->get();
+
+        return Inertia::render('Customer/Menu', [
+            'categories' => $categories,
+            'menus' => $menus,
+            'filters' => [
+                'category' => $request->category,
+                'search' => $request->search,
+            ],
+        ]);
+    }
 }

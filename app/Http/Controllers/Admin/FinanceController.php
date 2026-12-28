@@ -39,8 +39,9 @@ class FinanceController extends Controller
         $net = $income - $expense;
         $margin = $income > 0 ? (int) round($net / $income * 100) : 0;
 
+        $pendingCount = \App\Models\Order::where('status', 'pending')->count();
         return Inertia::render('Admin/Finance/Index', compact(
-            'transactions', 'income', 'expense', 'net', 'margin'
+            'transactions', 'income', 'expense', 'net', 'margin', 'pendingCount'
         ));
     }
 
