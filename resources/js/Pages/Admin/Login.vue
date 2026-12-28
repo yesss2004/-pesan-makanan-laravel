@@ -312,16 +312,40 @@ h1 {
   margin-top: -2px;
   background: #fff;
 }
-@media (max-width: 980px) {
-  .page { flex-direction: column; min-height: auto; }
-  .left, .right { width: 100%; }
-  .right { min-height: 420px; order: -1; }
-  .hero-photo { left: 0; bottom: 20px; width: 100%; }
+/* Tablet (Doop Tablet 5 — Login Admin) */
+@media (max-width: 1000px) {
+  .page { flex-direction: column; min-height: 100vh; }
+  .right { order: -1; width: 100%; height: 440px; min-height: 440px; }
+  .hero-photo { inset: 0; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: none; mask-image: none; }
+  .hero-decor, .dots, .remember, .or, .demo { display: none; }
+  .left { width: 100%; padding: 36px 24px 40px; }
+  .form-wrap { width: 480px; }
+  .brand { margin-bottom: 22px; }
+  .brand-logo { width: 52px; height: 52px; }
+  .brand-name { font: 800 28px/1 var(--font-display); }
+  h1 { font-size: 24px; }
+  .sub { font-size: 14px; margin-bottom: 18px; }
+  .f { height: 54px; padding: 0 18px; margin-bottom: 14px; }
+  .err { margin: -6px 0 10px; }
+  .btn-olive { height: 54px; margin-top: 8px; }
+  .socials { justify-content: center; gap: 60px; margin-top: 22px; padding: 0; }
+  .soc img { width: 22px; height: 22px; }
+  .back { margin-top: 22px; }
 }
-@media (max-width: 560px) {
-  .left { padding: 28px 16px; }
-  .brand { margin-bottom: 28px; }
-  .socials { padding: 0; gap: 20px; justify-content: center; }
-  .right { min-height: 320px; }
+/* Mobile (Doop Mobile 5 — Login Admin) */
+@media (max-width: 600px) {
+  .right { height: 250px; min-height: 250px; }
+  .left { position: relative; z-index: 1; margin-top: -24px; padding: 24px 24px 40px; border-radius: 24px 24px 0 0; }
+  .form-wrap { width: 100%; }
+  .brand { gap: 10px; margin-bottom: 16px; }
+  .brand-logo { width: 40px; height: 40px; }
+  .brand-name { font: 800 22px/1 var(--font-display); }
+  h1 { font-size: 20px; }
+  .sub { font-size: 13px; margin-bottom: 14px; }
+  .f { height: 50px; padding: 0 16px; margin-bottom: 12px; }
+  .btn-olive { height: 50px; margin-top: 6px; }
+  .socials { gap: 40px; margin-top: 18px; }
+  .soc img { width: 20px; height: 20px; }
+  .back { margin-top: 18px; }
 }
 </style>
