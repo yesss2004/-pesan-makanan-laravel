@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3'
 const form = useForm({ email:'', password:'', remember:false })
 function submit(){ form.post('/admin/login', { onFinish: () => form.reset('password') }) }
@@ -15,7 +15,7 @@ function submit(){ form.post('/admin/login', { onFinish: () => form.reset('passw
       <p style="font-size:14px;color:var(--color-ink-soft);margin-bottom:24px">Selamat datang kembali! Masuk dengan email.</p>
       <form @submit.prevent="submit">
         <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Email</label>
-        <input v-model="form.email" type="email" placeholder="admin@example.com" required style="width:100%;height:50px;padding:0 16px;border-radius:12px;border:1px solid var(--color-line);background:var(--color-field);margin-bottom:14px;font-size:14px">
+        <input v-model="form.email" type="email" placeholder="admin@dapurcerita.com" required style="width:100%;height:50px;padding:0 16px;border-radius:12px;border:1px solid var(--color-line);background:var(--color-field);margin-bottom:14px;font-size:14px">
         <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Password</label>
         <input v-model="form.password" type="password" placeholder="Password" required style="width:100%;height:50px;padding:0 16px;border-radius:12px;border:1px solid var(--color-line);background:var(--color-field);margin-bottom:10px;font-size:14px">
         <div v-if="form.errors.email" style="margin-bottom:12px;color:#a4332a;font-size:13px;font-weight:600">{{ form.errors.email }}</div>
@@ -23,7 +23,7 @@ function submit(){ form.post('/admin/login', { onFinish: () => form.reset('passw
         <button type="submit" :disabled="form.processing" style="width:100%;height:50px;border:0;border-radius:12px;background:var(--color-olive);color:#fff;font-weight:700;font-size:15px;cursor:pointer">{{ form.processing ? 'Memproses...' : 'Masuk' }}</button>
       </form>
       <p style="margin-top:20px;font-size:13px;color:var(--color-ink-soft);text-align:center">Bukan admin? <Link href="/" style="color:var(--color-olive-dark);font-weight:600;text-decoration:underline">Kembali ke beranda</Link></p>
-      <p style="margin-top:8px;font-size:12px;color:var(--color-ink-soft);text-align:center">Demo: <strong>admin@example.com</strong> / <strong>password</strong></p>
+      <p style="margin-top:8px;font-size:12px;color:var(--color-ink-soft);text-align:center">Demo: <strong>admin@dapurcerita.com</strong> / <strong>Rahasia123</strong></p>
     </div>
   </div>
 </template>

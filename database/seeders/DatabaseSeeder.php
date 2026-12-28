@@ -18,8 +18,8 @@ class DatabaseSeeder extends Seeder
         // Users
         $admin = User::factory()->create([
             'name' => 'Admin',
-            'email' => 'admin@example.com',
-            'password' => Hash::make('password'),
+            'email' => 'admin@dapurcerita.com',
+            'password' => Hash::make('Rahasia123'),
         ]);
         $admin->forceFill(['is_admin' => true])->save();
 
@@ -144,3 +144,4 @@ class DatabaseSeeder extends Seeder
         ]);
     }
 }
+
