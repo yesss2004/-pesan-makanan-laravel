@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Menu;
 use App\Models\Order;
+use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
@@ -20,6 +21,6 @@ class DashboardController extends Controller
         $cookingCount = Order::where('status', 'cooking')->count();
         $readyCount = Order::where('status', 'ready')->count();
 
-        return view('admin.dashboard', compact('todayOrders', 'todayRevenue', 'menuCount', 'latestOrders', 'pendingCount', 'cookingCount', 'readyCount'));
+        return Inertia::render('Admin/Dashboard', compact('todayOrders', 'todayRevenue', 'menuCount', 'latestOrders', 'pendingCount', 'cookingCount', 'readyCount'));
     }
 }

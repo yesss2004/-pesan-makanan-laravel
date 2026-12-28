@@ -6,6 +6,7 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class OrderController extends Controller
 {
@@ -16,7 +17,10 @@ class OrderController extends Controller
             return redirect()->route('home')->with('error', 'Keranjang masih kosong.');
         }
         $total = collect($cart)->sum(fn($item) => $item['price'] * $item['quantity']);
-        return view('customer.checkout', compact('cart', 'total'));
+        return Inertia::render('Customer/Checkout', [
+            'cart' => $cart,
+            'total' => $total,
+        ]);
     }
 
     public function store(Request $request)
@@ -92,6 +96,8 @@ class OrderController extends Controller
             ->where('order_code', $orderCode)
             ->firstOrFail();
 
-        return view('customer.order-status', compact('order'));
+        return Inertia::render('Customer/OrderStatus', [
+            'order' => $order,
+        ]);
     }
 }

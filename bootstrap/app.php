@@ -14,6 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Railway terminates HTTPS at its proxy; trust it so generated URLs use https.
         $middleware->trustProxies(at: '*');
 
+        $middleware->web(append: [
+            \App\Http\Middleware\HandleInertiaRequests::class,
+        ]);
+
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);

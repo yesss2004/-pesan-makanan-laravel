@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Menu;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class MenuController extends Controller
 {
@@ -22,6 +23,9 @@ class MenuController extends Controller
             ->latest()
             ->get();
 
-        return view('customer.index', compact('categories', 'menus'));
+        return Inertia::render('Customer/Home', [
+            'categories' => $categories,
+            'menus' => $menus,
+        ]);
     }
 }

@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Expense;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class FinanceController extends Controller
 {
-    // Angka acuan 30 hari terakhir sesuai desain; pengeluaran baru dari database ditambahkan ke acuan ini.
     private const BASE_INCOME = 2845000;
     private const BASE_EXPENSE = 1620000;
 
@@ -39,7 +39,7 @@ class FinanceController extends Controller
         $net = $income - $expense;
         $margin = $income > 0 ? (int) round($net / $income * 100) : 0;
 
-        return view('admin.finance.index', compact(
+        return Inertia::render('Admin/Finance/Index', compact(
             'transactions', 'income', 'expense', 'net', 'margin'
         ));
     }

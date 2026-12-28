@@ -5,13 +5,25 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class OrderManageController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $orders = Order::with('items.menu')->latest()->get();
-        return view('admin.orders.index', compact('orders'));
+        $q = $request->query('q');
+        $orders = Order::with('items.menu')
+            ->when($q, fn($query) => $query->where(function ($sub) use ($q) {
+                $sub->where('order_code', 'like', "%{$q}%")
+                    ->orWhere('customer_name', 'like', "%{$q}%")
+                    ->orWhere('phone', 'like', "%{$q}%");
+            }))
+            ->latest()
+            ->get();
+        return Inertia::render('Admin/Orders/Index', [
+            'orders' => $orders,
+            'filters' => ['q' => $q],
+        ]);
     }
 
     public function updateStatus(Request $request, Order $order)

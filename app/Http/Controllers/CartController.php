@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Menu;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class CartController extends Controller
 {
     public static function withImages(array $cart): array
     {
-        // Isi ulang foto dari database untuk item yang sudah ada di sesi sebelum foto disimpan di keranjang.
         $menuImages = Menu::whereIn('id', array_column($cart, 'menu_id'))->pluck('image', 'id');
         foreach ($cart as $key => $item) {
             if (empty($item['image']) && $menuImages->has($item['menu_id'])) {
@@ -23,7 +23,10 @@ class CartController extends Controller
     {
         $cart = self::withImages(session('cart', []));
         $total = collect($cart)->sum(fn($item) => $item['price'] * $item['quantity']);
-        return view('customer.cart', compact('cart', 'total'));
+        return Inertia::render('Customer/Cart', [
+            'cart' => $cart,
+            'total' => $total,
+        ]);
     }
 
     public function add(Request $request, Menu $menu)
@@ -57,13 +60,7 @@ class CartController extends Controller
             return redirect()->route('checkout.create')->with('success', "{$menu->name} ditambahkan. Silakan lanjut checkout.");
         }
 
-        $previous = url()->previous();
-        $target = $previous ?: route('home');
-        if (!str_contains($target, '#menu-list')) {
-            $target .= '#menu-list';
-        }
-
-        return redirect()->to($target)->with('success', "{$menu->name} ditambahkan ke keranjang.");
+        return redirect()->back()->with('success', "{$menu->name} ditambahkan ke keranjang.");
     }
 
     public function update(Request $request, int $menuId)

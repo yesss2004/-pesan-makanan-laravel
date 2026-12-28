@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Menu;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class MenuManageController extends Controller
 {
@@ -13,7 +14,7 @@ class MenuManageController extends Controller
     {
         $menus = Menu::with('category')->latest()->get();
         $categories = Category::orderBy('name')->get();
-        return view('admin.menus.index', compact('menus', 'categories'));
+        return Inertia::render('Admin/Menus/Index', compact('menus', 'categories'));
     }
 
     public function store(Request $request)
