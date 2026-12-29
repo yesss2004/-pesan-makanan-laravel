@@ -28,8 +28,8 @@ class LoginController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            if ($request->user()->is_admin) {
-                return redirect()->intended(route('admin.dashboard'))
+            if ($request->user()->isAdmin()) {
+                return redirect()->route('admin.dashboard')
                     ->with('success', 'Selamat datang kembali, Admin.');
             }
 

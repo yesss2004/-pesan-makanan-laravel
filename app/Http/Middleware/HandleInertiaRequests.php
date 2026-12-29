@@ -26,7 +26,7 @@ class HandleInertiaRequests extends Middleware
                         'id' => $request->user()->id,
                         'name' => $request->user()->name,
                         'email' => $request->user()->email,
-                        'is_admin' => (bool) $request->user()->is_admin,
+                        'is_admin' => (bool) $request->user()->isAdmin(),
                     ]
                     : null,
             ],

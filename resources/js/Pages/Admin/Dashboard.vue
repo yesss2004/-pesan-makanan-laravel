@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import { Head, Link, router } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import AdminLayout from '../../Layouts/AdminLayout.vue'
@@ -44,7 +44,7 @@ const chart = computed(() => {
     <div class="head">
       <div>
         <h1>Ringkasan Toko</h1>
-        <p>Penjualan dan pesanan hari ini · pantau pesanan yang masuk.</p>
+        <p>Penjualan dan pesanan hari ini — pantau pesanan yang masuk.</p>
       </div>
       <div class="sound" aria-hidden="true">Bunyi notifikasi: Aktif</div>
     </div>
@@ -66,7 +66,7 @@ const chart = computed(() => {
     </section>
 
     <section class="card" style="margin-bottom:0">
-      <div class="ctitle"><h2>Pesanan terbaru</h2><Link href="/admin/orders">Lihat semua pesanan →</Link></div>
+      <div class="ctitle"><h2>Pesanan terbaru</h2><Link href="/admin/orders">Lihat semua pesanan &rarr;</Link></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Pesanan</th><th>Pelanggan</th><th>Item</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead>
@@ -74,12 +74,12 @@ const chart = computed(() => {
             <tr v-for="o in rows" :key="o.id">
               <td><b>{{ o.order_code }}</b><small>{{ new Date(o.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) }}</small></td>
               <td>{{ o.customer_name }}<small>{{ o.address_or_table || '-' }}</small></td>
-              <td>{{ (o.items||[]).map(it => `${it.quantity} × ${it.menu?.name || 'Menu'}`).join(', ') || '-' }}</td>
+              <td>{{ (o.items||[]).map(it => `${it.quantity} Ã— ${it.menu?.name || 'Menu'}`).join(', ') || '-' }}</td>
               <td><b>{{ rp(o.total_price) }}</b></td>
               <td><span class="pill" :class="statusClass[o.status] || 'baru'">{{ statusLabel[o.status] || o.status }}</span></td>
               <td>
                 <button v-if="nextAction(o.status)" type="button" class="btn" :class="nextAction(o.status).cls" @click="setStatus(o, nextAction(o.status).status)">{{ nextAction(o.status).label }}</button>
-                <span v-else style="color:var(--color-admin-muted)">—</span>
+                <span v-else style="color:var(--color-admin-muted)">-</span>
               </td>
             </tr>
             <tr v-if="!rows.length"><td colspan="6" style="padding:20px;color:var(--color-admin-muted)">Belum ada pesanan.</td></tr>

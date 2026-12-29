@@ -17,7 +17,7 @@ class AdminMiddleware
             return redirect()->route('admin.login');
         }
 
-        if (!(auth()->user()->is_admin ?? false)) {
+        if (!auth()->user()->isAdmin()) {
             abort(403, 'Akses khusus admin.');
         }
 
