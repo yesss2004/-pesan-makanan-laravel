@@ -12,6 +12,11 @@ const user = computed(() => pageState.props.auth?.user)
 const flash = computed(() => pageState.props.flash || {})
 const url = computed(() => pageState.url)
 
+const searchQuery = computed(() => {
+  const queryString = url.value.split('?')[1] || ''
+  return new URLSearchParams(queryString).get('q') || ''
+})
+
 const active = computed(() => {
   if (url.value.startsWith('/admin/orders')) return 'orders'
   if (url.value.startsWith('/admin/menus')) return 'menu'
@@ -45,7 +50,7 @@ function doSearch(e) {
       </Link>
       <form class="find" @submit.prevent="doSearch">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-        <input type="search" name="q" :value="new URLSearchParams(url.split('?')[1] || '').get('q') || ''" placeholder="Cari pesanan..." aria-label="Cari pesanan">
+        <input type="search" name="q" :value="searchQuery" placeholder="Cari pesanan..." aria-label="Cari pesanan">
       </form>
       <p class="cap">Menu utama</p>
       <nav aria-label="Navigasi admin">
