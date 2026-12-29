@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
 import CustomerLayout from '../../Layouts/CustomerLayout.vue'
@@ -11,6 +11,39 @@ const props = defineProps({
 const activeCategory = ref('semua')
 const current = ref(0)
 let timer = null
+
+const modalOpen = ref(false)
+const modalMode = ref('cart')
+const selected = ref(null)
+const qty = ref(1)
+const addons = ref([
+  { name: 'Saus sambal', price: 2000, checked: false },
+  { name: 'Saus mayo', price: 3000, checked: false },
+  { name: 'Keju parut', price: 3000, checked: false },
+])
+const selectedAddons = computed(() => addons.value.filter(a => a.checked))
+const extraPrice = computed(() => selectedAddons.value.reduce((s, a) => s + a.price, 0))
+const modalTotal = computed(() => (Number(selected.value?.price || 0) + extraPrice.value) * qty.value)
+const notesText = computed(() => selectedAddons.value.map(a => a.name).join(', '))
+function openModal(item, mode) {
+  if (!item?.is_available) return
+  selected.value = item
+  modalMode.value = mode
+  qty.value = 1
+  addons.value = addons.value.map(a => ({ ...a, checked: false }))
+  modalOpen.value = true
+}
+function closeModal(){ modalOpen.value = false; selected.value = null }
+function inc(){ if (qty.value < 99) qty.value++ }
+function dec(){ if (qty.value > 1) qty.value-- }
+function submitModal() {
+  if (!selected.value) return
+  if (modalMode.value === 'buy') {
+    router.get('/checkout', { menu: selected.value.id, qty: qty.value, extra: extraPrice.value, notes: notesText.value || undefined })
+    return
+  }
+  router.post(`/cart/add/${selected.value.id}`, { quantity: qty.value, extra_price: extraPrice.value, notes: notesText.value || null, stay: true }, { preserveScroll: true, onSuccess: () => closeModal() })
+}
 
 const badgeByName = {
   'risol mayo': 'Mayo lumer!',
@@ -62,13 +95,13 @@ function resetTimer() {
 }
 
 function addToCart(menuId) {
-  router.post(`/cart/add/${menuId}`, {}, { preserveScroll: true })
+  const item = items.value.find(m => m.id === menuId)
+  if (item) return openModal(item, 'cart')
 }
-
 function orderNow(menuId) {
-  router.get(`/checkout?menu=${menuId}`)
+  const item = items.value.find(m => m.id === menuId)
+  if (item) return openModal(item, 'buy')
 }
-
 function openDetail(menuId) {
   router.get(`/menu/${menuId}`)
 }
@@ -163,6 +196,40 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
         </article>
       </div>
     </section>
+
+    <div v-if="modalOpen && selected" class="modal-backdrop" @click.self="closeModal">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-label="Pilih porsi">
+        <div class="modal-head">
+          <div>
+            <h2>{{ selected.name }}</h2>
+            <p>{{ selected.price_formatted }} / porsi</p>
+          </div>
+          <button type="button" class="modal-close" @click="closeModal" aria-label="Tutup">×</button>
+        </div>
+        <div class="modal-body">
+          <p class="addon-title">Tambahan <span>(per porsi)</span></p>
+          <label v-for="(a, i) in addons" :key="a.name" class="addon-row">
+            <span class="addon-left">
+              <input type="checkbox" v-model="addons[i].checked">
+              <span>{{ a.name }}</span>
+            </span>
+            <span class="addon-price">+Rp {{ Number(a.price).toLocaleString('id-ID') }}</span>
+          </label>
+        </div>
+        <div class="modal-foot">
+          <div class="qty-box">
+            <button type="button" class="qty-btn" @click="dec" aria-label="Kurangi">−</button>
+            <span class="qty-num">{{ qty }}</span>
+            <button type="button" class="qty-btn" @click="inc" aria-label="Tambah">+</button>
+          </div>
+          <button type="button" class="modal-submit" @click="submitModal">
+            <span v-if="modalMode === 'cart'">Masukkan ke Keranjang</span>
+            <span v-else>Lanjut ke Pembayaran →</span>
+            <span class="modal-total">Rp {{ Number(modalTotal).toLocaleString('id-ID') }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </CustomerLayout>
 </template>
 
@@ -248,4 +315,26 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
   .arrow { top:220px; }
 }
 @media (prefers-reduced-motion: reduce) { .track { animation:none; } }
+/* modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(74,55,40,.28);display:flex;align-items:center;justify-content:center;padding:20px;z-index:1300}
+.modal-card{width:min(480px,100%);background:#fff;border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.18);overflow:hidden;color:var(--color-ink);text-align:left}
+.modal-head{display:flex;justify-content:space-between;gap:16px;padding:24px 24px 18px;border-bottom:1px solid var(--color-line)}
+.modal-head h2{font:800 34px/1.1 var(--font-display);margin:0 0 6px;color:var(--color-ink);letter-spacing:-.02em}
+.modal-head p{margin:0;font-size:15px;color:var(--color-ink-soft)}
+.modal-close{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:#8a827c;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+.modal-body{padding:20px 24px}
+.addon-title{font-size:16px;font-weight:700;color:var(--color-ink);margin:0 0 14px}
+.addon-title span{font-weight:500;color:var(--color-ink-soft)}
+.addon-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;cursor:pointer;font-size:15px;color:var(--color-ink)}
+.addon-row+.addon-row{border-top:1px solid #f0ece8}
+.addon-left{display:flex;align-items:center;gap:14px}
+.addon-left input{width:20px;height:20px;accent-color:var(--color-olive);flex:none}
+.addon-price{color:var(--color-ink-soft);font-size:14px;white-space:nowrap}
+.modal-foot{display:flex;align-items:center;gap:16px;padding:18px 24px 24px;border-top:1px solid var(--color-line);flex-wrap:wrap}
+.qty-box{display:inline-flex;align-items:center;gap:16px;flex:none}
+.qty-btn{width:40px;height:40px;border-radius:12px;border:1.5px solid #ddd5cd;background:#fff;color:var(--color-ink);font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.qty-num{min-width:18px;text-align:center;font-size:18px;font-weight:700;color:var(--color-ink)}
+.modal-submit{margin-left:auto;min-height:52px;padding:14px 24px;border-radius:999px;border:0;background:var(--color-yellow);color:var(--color-ink);font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:18px;cursor:pointer}
+.modal-total{font-weight:800}
+@media (max-width:700px){.modal-head,.modal-body,.modal-foot{padding-left:18px;padding-right:18px}.modal-head h2{font-size:30px}.modal-submit{width:100%;margin-left:0;justify-content:space-between}}
 </style>

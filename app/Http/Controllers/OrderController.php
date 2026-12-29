@@ -11,19 +11,25 @@ use Inertia\Inertia;
 
 class OrderController extends Controller
 {
-    private function directCart(int $menuId): array
+    private function directCart(int $menuId, int $qty = 1, int $extra = 0, ?string $notes = null): array
     {
         $menu = Menu::findOrFail($menuId);
         abort_unless($menu->is_available, 422, 'Menu sedang habis.');
+        $qty = max(1, $qty);
+        $extra = max(0, $extra);
+        $notes = trim((string) $notes);
+        $unitPrice = $menu->price + $extra;
 
         return [
-            (string) $menu->id => [
+            (string) $menu->id . ':direct' => [
                 'menu_id' => $menu->id,
                 'name' => $menu->name,
-                'price' => $menu->price,
+                'price' => $unitPrice,
+                'base_price' => $menu->price,
+                'extra_price' => $extra,
                 'image' => $menu->image,
-                'quantity' => 1,
-                'notes' => null,
+                'quantity' => $qty,
+                'notes' => $notes !== '' ? $notes : null,
             ],
         ];
     }
@@ -34,7 +40,12 @@ class OrderController extends Controller
         $direct = $directMenuId > 0;
 
         $cart = $direct
-            ? $this->directCart($directMenuId)
+            ? $this->directCart(
+                $directMenuId,
+                max(1, (int) $request->integer('qty', 1)),
+                max(0, (int) $request->integer('extra', 0)),
+                $request->input('notes')
+            )
             : CartController::withImages(session('cart', []));
 
         if (empty($cart)) {
@@ -46,6 +57,9 @@ class OrderController extends Controller
             'total' => $total,
             'direct' => $direct,
             'direct_menu' => $direct ? $directMenuId : null,
+            'direct_qty' => $direct ? max(1, (int) $request->integer('qty', 1)) : null,
+            'direct_extra' => $direct ? max(0, (int) $request->integer('extra', 0)) : null,
+            'direct_notes' => $direct ? trim((string) $request->input('notes', '')) : null,
         ]);
     }
 
@@ -57,11 +71,19 @@ class OrderController extends Controller
             'address_or_table' => 'required|string|max:255',
             'payment_method' => 'required|in:COD,QRIS,Transfer',
             'direct_menu' => 'nullable|integer|exists:menus,id',
+            'direct_qty' => 'nullable|integer|min:1|max:99',
+            'direct_extra' => 'nullable|integer|min:0',
+            'direct_notes' => 'nullable|string|max:255',
         ]);
 
         $directMenuId = $data['direct_menu'] ?? null;
         $cart = $directMenuId
-            ? $this->directCart((int) $directMenuId)
+            ? $this->directCart(
+                (int) $directMenuId,
+                (int) ($data['direct_qty'] ?? 1),
+                (int) ($data['direct_extra'] ?? 0),
+                $data['direct_notes'] ?? null
+            )
             : session('cart', []);
 
         if (empty($cart)) {

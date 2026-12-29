@@ -34,50 +34,57 @@ class CartController extends Controller
         abort_unless($menu->is_available, 422, 'Menu sedang habis.');
 
         $cart = session('cart', []);
-        $key = (string) $menu->id;
         $qty = max(1, (int) $request->input('quantity', 1));
+        $extra = max(0, (int) $request->input('extra_price', 0));
+        $notes = trim((string) $request->input('notes', ''));
+        $unitPrice = $menu->price + $extra;
+        $key = (string) $menu->id . ':' . md5($unitPrice . '|' . $notes);
 
         if (isset($cart[$key])) {
             $cart[$key]['quantity'] += $qty;
             $cart[$key]['image'] = $menu->image;
-            if ($request->filled('notes')) {
-                $cart[$key]['notes'] = $request->notes;
-            }
         } else {
             $cart[$key] = [
                 'menu_id' => $menu->id,
                 'name' => $menu->name,
-                'price' => $menu->price,
+                'price' => $unitPrice,
+                'base_price' => $menu->price,
+                'extra_price' => $extra,
                 'image' => $menu->image,
                 'quantity' => $qty,
-                'notes' => $request->input('notes'),
+                'notes' => $notes !== '' ? $notes : null,
             ];
         }
 
         session(['cart' => $cart]);
 
+        if ($request->boolean('stay')) {
+            return back()->with('success', "{$menu->name} masuk keranjang.");
+        }
+
         return redirect()->route('cart.index')->with('success', "{$menu->name} ditambahkan ke keranjang.");
     }
 
-    public function update(Request $request, int $menuId)
+    public function update(Request $request, string $menuId)
     {
         $cart = session('cart', []);
-        if (isset($cart[$menuId])) {
+        $key = (string) $menuId;
+        if (isset($cart[$key])) {
             $qty = (int) $request->quantity;
             if ($qty <= 0) {
-                unset($cart[$menuId]);
+                unset($cart[$key]);
             } else {
-                $cart[$menuId]['quantity'] = $qty;
+                $cart[$key]['quantity'] = $qty;
             }
             session(['cart' => $cart]);
         }
         return back();
     }
 
-    public function remove(int $menuId)
+    public function remove(string $menuId)
     {
         $cart = session('cart', []);
-        unset($cart[$menuId]);
+        unset($cart[(string) $menuId]);
         session(['cart' => $cart]);
         return back();
     }

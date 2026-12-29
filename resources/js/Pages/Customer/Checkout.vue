@@ -8,17 +8,26 @@ const props = defineProps({
   total: Number,
   direct: Boolean,
   direct_menu: Number,
+  direct_qty: Number,
+  direct_extra: Number,
+  direct_notes: String,
 })
 
 const items = computed(() => Object.values(props.cart || {}))
+const receive = ref('dinein')
+const meja = ref('')
+const alamat = ref('')
+
 const form = useForm({
   customer_name: '',
   phone: '',
   address_or_table: '',
   payment_method: 'COD',
   direct_menu: props.direct_menu ?? null,
+  direct_qty: props.direct_qty ?? null,
+  direct_extra: props.direct_extra ?? null,
+  direct_notes: props.direct_notes ?? null,
 })
-const receive = ref('meja')
 
 function rp(n){ return 'Rp ' + Number(n||0).toLocaleString('id-ID') }
 function resolveImage(image) {
@@ -27,7 +36,13 @@ function resolveImage(image) {
   if (/^(images\/|storage\/|\/)/.test(image)) return '/' + image.replace(/^\//, '')
   return '/images/menus/' + image
 }
+function notesFor(item) {
+  return item.notes || null
+}
 function submit() {
+  form.address_or_table = receive.value === 'delivery'
+    ? alamat.value.trim()
+    : (meja.value.trim() ? `Makan di tempat - Meja ${meja.value.trim()}` : 'Makan di tempat')
   form.post('/checkout')
 }
 </script>
@@ -36,100 +51,168 @@ function submit() {
   <Head title="Checkout" />
   <CustomerLayout>
     <main class="c">
-      <div v-if="direct" class="steps-direct">Pesan langsung · 1 Data &amp; Pembayaran → 2 Selesai</div>
+      <div v-if="direct" class="steps-direct">Pesan langsung · <b>1 Data &amp; Pembayaran</b> <span class="arr">→</span> <span class="muted">2 Selesai</span></div>
       <div v-else class="steps"><span class="ok"><i>✓</i>Keranjang</span><hr><span class="on"><i>2</i>Data &amp; Pembayaran</span><hr><span><i>3</i>Selesai</span></div>
       <h1>Checkout</h1>
-      <p v-if="direct" class="info">Hanya item ini yang dipesan. Isi keranjangmu tidak berubah.</p>
-      <form class="grid" @submit.prevent="submit">
-        <div>
-          <div class="card">
+      <p v-if="direct" class="direct-note">Hanya item ini yang dipesan. Isi keranjangmu tidak berubah.</p>
+
+      <div class="grid">
+        <form class="form" @submit.prevent="submit">
+          <section class="card">
             <h2>Data pemesan</h2>
-            <div class="two">
-              <label class="f" :class="{bad: !!form.errors.customer_name}">
-                Nama pemesan
-                <input v-model="form.customer_name" name="nama" autocomplete="name" placeholder="Nama kamu" required>
-                <span class="help">{{ form.errors.customer_name || 'Untuk memanggil pesananmu' }}</span>
-              </label>
-              <label class="f" :class="{bad: !!form.errors.phone}">
-                No. HP
-                <input v-model="form.phone" name="hp" type="tel" inputmode="numeric" autocomplete="tel" placeholder="08xxxxxxxxxx" required>
-                <span class="help">{{ form.errors.phone || 'Dipakai kalau kami perlu menghubungimu' }}</span>
-              </label>
+            <div class="field">
+              <label for="name">Nama pemesan</label>
+              <input id="name" v-model="form.customer_name" type="text" placeholder="Nama kamu" required>
+              <p class="help">Untuk memanggil pesananmu</p>
+              <p v-if="form.errors.customer_name" class="err">{{ form.errors.customer_name }}</p>
             </div>
-          </div>
+            <div class="field">
+              <label for="phone">No. HP</label>
+              <input id="phone" v-model="form.phone" type="text" placeholder="08xxxxxxxxxx" required>
+              <p class="help">Dipakai kalau kami perlu menghubungimu</p>
+              <p v-if="form.errors.phone" class="err">{{ form.errors.phone }}</p>
+            </div>
+          </section>
 
-          <div class="card">
+          <section class="card">
             <h2>Terima pesanan</h2>
-            <div class="choice" style="--n:2">
-              <label class="opt"><input type="radio" name="terima" value="meja" v-model="receive"><span><b>Makan di tempat</b><small>Diantar ke mejamu</small></span></label>
-              <label class="opt"><input type="radio" name="terima" value="antar" v-model="receive"><span><b>Diantar ke alamat</b><small>Tulis alamat lengkap</small></span></label>
+            <div class="choice-list">
+              <label class="choice" :class="{active: receive==='dinein'}">
+                <input type="radio" name="receive" value="dinein" v-model="receive">
+                <span class="choice-body">
+                  <span class="choice-title">Makan di tempat</span>
+                  <span class="choice-sub">Diantar ke mejamu</span>
+                </span>
+              </label>
+              <label class="choice" :class="{active: receive==='delivery'}">
+                <input type="radio" name="receive" value="delivery" v-model="receive">
+                <span class="choice-body">
+                  <span class="choice-title">Diantar ke alamat</span>
+                  <span class="choice-sub">Tulis alamat lengkap</span>
+                </span>
+              </label>
             </div>
-            <label class="f" :class="{bad: !!form.errors.address_or_table}">
-              <span>{{ receive === 'antar' ? 'Alamat pengiriman' : 'Nomor meja' }}</span>
-              <input v-model="form.address_or_table" :placeholder="receive === 'antar' ? 'Nama jalan, nomor rumah, patokan' : 'Contoh: Meja 5'" required>
-              <span class="help">{{ form.errors.address_or_table || (receive === 'antar' ? 'Sertakan patokan agar mudah ditemukan' : 'Lihat angka di mejamu') }}</span>
-            </label>
-          </div>
 
-          <div class="card">
+            <div v-if="receive==='dinein'" class="field" style="margin-top:18px">
+              <label for="meja">Nomor meja</label>
+              <input id="meja" v-model="meja" type="text" placeholder="Contoh: 5">
+              <p class="help">Lihat angka di mejamu</p>
+            </div>
+            <div v-else class="field" style="margin-top:18px">
+              <label for="alamat">Alamat</label>
+              <textarea id="alamat" v-model="alamat" rows="3" placeholder="Tulis alamat lengkap" required></textarea>
+            </div>
+            <p v-if="form.errors.address_or_table" class="err">{{ form.errors.address_or_table }}</p>
+          </section>
+
+          <section class="card">
             <h2>Metode pembayaran</h2>
-            <div class="choice" style="--n:3;margin:0">
-              <label class="opt"><input type="radio" name="bayar" value="COD" v-model="form.payment_method"><span><b>COD</b><small>Bayar saat pesanan diterima</small></span></label>
-              <label class="opt"><input type="radio" name="bayar" value="QRIS" v-model="form.payment_method"><span><b>QRIS</b><small>Scan dari e-wallet atau m-banking</small></span></label>
-              <label class="opt"><input type="radio" name="bayar" value="Transfer" v-model="form.payment_method"><span><b>Transfer</b><small>Transfer ke rekening bank</small></span></label>
+            <div class="pay-list">
+              <label class="pay-opt" :class="{active: form.payment_method==='COD'}">
+                <input type="radio" name="payment" value="COD" v-model="form.payment_method">
+                <span class="pay-body"><span class="pay-title">COD</span><span class="pay-sub">Bayar saat pesanan diterima</span></span>
+              </label>
+              <label class="pay-opt" :class="{active: form.payment_method==='QRIS'}">
+                <input type="radio" name="payment" value="QRIS" v-model="form.payment_method">
+                <span class="pay-body"><span class="pay-title">QRIS</span><span class="pay-sub">Scan dari e-wallet atau m-banking</span></span>
+              </label>
+              <label class="pay-opt" :class="{active: form.payment_method==='Transfer'}">
+                <input type="radio" name="payment" value="Transfer" v-model="form.payment_method">
+                <span class="pay-body"><span class="pay-title">Transfer</span><span class="pay-sub">Transfer ke rekening bank</span></span>
+              </label>
             </div>
-            <span v-if="form.errors.payment_method" class="field-error">{{ form.errors.payment_method }}</span>
-          </div>
-        </div>
+            <p v-if="form.errors.payment_method" class="err">{{ form.errors.payment_method }}</p>
+          </section>
 
-        <aside class="card" style="margin-bottom:0">
-          <div style="display:flex;justify-content:space-between;align-items:baseline">
-            <h2 style="margin-bottom:6px">Pesananmu</h2>
-            <Link v-if="!direct" href="/cart" style="font-size:14px;font-weight:600;color:var(--color-olive-dark)">Ubah</Link>
-            <Link v-else :href="`/menu/${direct_menu}`" style="font-size:14px;font-weight:600;color:var(--color-olive-dark)">Kembali</Link>
+          <div class="mobile-submit">
+            <button type="submit" class="submit" :disabled="form.processing">Buat Pesanan · {{ rp(total) }}</button>
           </div>
-          <div v-for="item in items" :key="item.menu_id" class="s">
-            <img v-if="resolveImage(item.image)" :src="resolveImage(item.image)" :alt="item.name">
-            <div v-else class="ph">Foto</div>
-            <div>
-              <b>{{ item.name }}</b>
-              <small>{{ item.quantity }} × {{ rp(item.price) }}<template v-if="item.notes"> · {{ item.notes }}</template></small>
+        </form>
+
+        <aside class="sum">
+          <div class="sum-head">
+            <h2>Pesananmu</h2>
+            <Link v-if="!direct" href="/cart" class="ubah">Ubah</Link>
+          </div>
+
+          <div class="sum-items">
+            <div v-for="it in items" :key="it.menu_id + '-' + (it.notes||'')" class="sum-item">
+              <img v-if="resolveImage(it.image)" :src="resolveImage(it.image)" :alt="it.name" class="sum-thumb">
+              <div v-else class="sum-thumb ph"></div>
+              <div class="sum-info">
+                <div class="sum-name">{{ it.name }}</div>
+                <div class="sum-meta">{{ it.quantity }} × {{ rp(it.price) }}<span v-if="notesFor(it)"> · + {{ notesFor(it) }}</span></div>
+              </div>
+              <div class="sum-price">{{ rp(it.price * it.quantity) }}</div>
             </div>
-            <b>{{ rp(item.price * item.quantity) }}</b>
           </div>
-          <div class="total"><span>Total bayar</span><b>{{ rp(total) }}</b></div>
-          <button class="paybtn" type="submit" :disabled="form.processing">{{ form.processing ? 'Memproses...' : `Buat Pesanan · ${rp(total)}` }}</button>
-          <p class="hint" id="msg" role="alert" v-if="form.hasErrors">Masih ada data yang belum lengkap.</p>
-          <p class="hint">Status pesanan bisa dipantau setelah ini</p>
+
+          <div class="sum-total">
+            <span>Total bayar</span>
+            <b>{{ rp(total) }}</b>
+          </div>
+
+          <button type="button" class="submit desktop-submit" :disabled="form.processing" @click="submit">
+            Buat Pesanan · {{ rp(total) }}
+          </button>
+          <p class="sum-note">Status pesanan bisa dipantau setelah ini</p>
+          <Link v-if="direct" href="/" class="back-link">Kembali</Link>
         </aside>
-      </form>
+      </div>
     </main>
   </CustomerLayout>
 </template>
 
 <style scoped>
-.c{width:1200px;max-width:calc(100% - 48px);margin:0 auto;padding:12px 0 72px}
-.steps{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;color:var(--color-ink-soft);margin-bottom:24px;flex-wrap:wrap}.steps span{display:flex;align-items:center;gap:8px}.steps i{font-style:normal;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--color-ink-soft);display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}.steps .on{color:var(--color-ink)}.steps .on i{background:var(--color-ink);border-color:var(--color-ink);color:var(--color-surface)}.steps .ok i{background:var(--color-olive);border-color:var(--color-olive);color:var(--color-surface)}.steps hr{width:56px;border:0;border-top:1.5px solid var(--color-line);flex:none}
-h1{font:800 60px/1.1 var(--font-display);letter-spacing:-.04em;color:var(--color-olive);margin-bottom:24px}
-.steps-direct{font-size:14px;font-weight:700;color:var(--color-ink-soft);margin-bottom:12px}
-.steps-direct + h1{margin-bottom:12px}
-.info{display:inline-block;margin-bottom:20px;padding:10px 16px;border-radius:12px;background:var(--color-yellow-soft);font-size:14px;font-weight:600}
-.grid{display:grid;grid-template-columns:1fr 400px;gap:28px;align-items:start}
-.card{background:var(--color-surface);border:1px solid var(--color-line);border-radius:24px;padding:28px;margin-bottom:20px}
-h2{font:800 22px/1.3 var(--font-display);margin-bottom:18px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-label.f{display:block;font-size:14px;font-weight:600}
-label.f input,label.f textarea{display:block;width:100%;margin-top:8px;padding:14px 16px;border-radius:12px;border:1.5px solid var(--color-line);background:var(--color-field);font:400 15px var(--font-body);color:var(--color-ink);resize:none}
-input:focus,textarea:focus{outline:3px solid var(--color-yellow);outline-offset:1px}
-.help{display:block;margin-top:6px;font-weight:400;font-size:13px;color:var(--color-ink-soft)}
-.bad input,.bad textarea{border-color:#a4332a!important}.bad .help{color:#a4332a;font-weight:600}
-.field-error{margin-top:8px;color:#a4332a;font-size:13px;font-weight:600}
-.choice{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:12px;margin-bottom:18px}
-.opt{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:14px;border:1.5px solid var(--color-line);cursor:pointer;min-width:0}.opt input{flex:none;margin-top:4px;width:18px;height:18px;accent-color:var(--color-ink)}.opt b{display:block;font-size:15px}.opt small{font-size:13px;color:var(--color-ink-soft);display:block;line-height:1.4}.opt:has(input:checked){border-color:var(--color-ink);background:var(--color-yellow-soft)}
-.s{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--color-line);font-size:14px}.s img,.ph{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#efe9e3}.ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:#a79d94}.s small{display:block;color:var(--color-ink-soft)}.s b{overflow-wrap:anywhere}
-.total{display:flex;justify-content:space-between;align-items:center;padding-top:16px;gap:12px}.total b{font:800 32px/1.2 var(--font-display);text-align:right}
-.paybtn{width:100%;margin-top:20px;padding:18px;border:0;border-radius:999px;background:var(--color-ink);color:var(--color-surface);font-weight:700;font-size:16px;cursor:pointer}
-.hint{text-align:center;margin-top:12px;font-size:13px;color:var(--color-ink-soft)}#msg{font-weight:600;color:#a4332a}
-@media (max-width: 1000px){.grid{grid-template-columns:1fr}}
-@media (max-width: 700px){.c{max-width:calc(100% - 32px);padding:8px 0 48px}h1{font-size:40px}.card{padding:20px;border-radius:20px}.two{grid-template-columns:1fr}.choice{grid-template-columns:1fr !important}.total b{font-size:28px}}
+.c{max-width:1200px;margin:0 auto;padding:28px 24px 10px;color:var(--color-ink)}
+.steps{display:flex;align-items:center;gap:14px;margin-bottom:18px;font-size:14px;color:#a8a09a;flex-wrap:wrap}
+.steps span{display:inline-flex;align-items:center;gap:10px}
+.steps i{width:28px;height:28px;border-radius:999px;background:#ece7e1;color:#8a827c;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px}
+.steps .on{color:var(--color-ink);font-weight:700}
+.steps .on i{background:var(--color-yellow);color:var(--color-ink)}
+.steps .ok{color:#7a8a74}
+.steps .ok i{background:#e7efe4;color:var(--color-olive)}
+.steps hr{width:54px;border:0;border-top:1.5px solid #ddd5cd}
+.steps-direct{margin-bottom:18px;font-size:14px;color:var(--color-ink-soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.steps-direct b{color:var(--color-ink)}
+.steps-direct .arr{color:#b8b0a8}
+h1{font:800 52px/1.05 var(--font-display);letter-spacing:-.03em;margin:0 0 10px}
+.direct-note{margin:0 0 22px;font-size:14px;color:var(--color-ink-soft);background:#fbf8f4;border:1px solid #efe8df;border-radius:12px;padding:12px 14px;max-width:760px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,.9fr);gap:28px;align-items:start;margin-top:18px}
+.form{display:flex;flex-direction:column;gap:20px}
+.card,.sum{background:#fff;border:1px solid var(--color-line);border-radius:22px;box-shadow:0 6px 20px rgba(74,55,40,.04)}
+.card{padding:24px}
+.card h2,.sum h2{font:800 30px/1.15 var(--font-display);margin:0 0 18px;color:var(--color-ink)}
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:14px;font-weight:700;color:var(--color-ink);margin-bottom:8px}
+.field input,.field textarea{width:100%;min-height:50px;border:1.5px solid #e3ddd7;border-radius:14px;padding:12px 16px;font:inherit;font-size:14px;color:var(--color-ink);background:var(--color-field)}
+.field textarea{min-height:96px;resize:vertical}
+.field input:focus,.field textarea:focus{outline:none;border-color:#cfc4b8}
+.help{margin:8px 0 0;font-size:12px;color:#8f877f}
+.err{margin:8px 0 0;font-size:12px;color:#b85c5c}
+.choice-list,.pay-list{display:flex;flex-direction:column;gap:12px}
+.choice,.pay-opt{display:flex;gap:14px;align-items:flex-start;padding:14px 4px;cursor:pointer}
+.choice input,.pay-opt input{width:18px;height:18px;margin-top:3px;accent-color:var(--color-olive);flex:none}
+.choice-title,.pay-title{display:block;font-size:16px;font-weight:700;color:var(--color-ink);margin-bottom:2px}
+.choice-sub,.pay-sub{display:block;font-size:13px;color:var(--color-ink-soft)}
+.sum{padding:24px;position:sticky;top:20px}
+.sum-head{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:8px}
+.ubah{font-size:14px;font-weight:700;color:var(--color-olive)}
+.sum-items{display:flex;flex-direction:column}
+.sum-item{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 0;border-bottom:1px solid #f0ece8}
+.sum-thumb{width:54px;height:54px;border-radius:12px;object-fit:cover;background:#efe8df;display:block}
+.ph{background:linear-gradient(180deg,#eee7df,#ddd2c6)}
+.sum-name{font-size:15px;font-weight:700;color:var(--color-ink);margin-bottom:4px}
+.sum-meta{font-size:13px;color:var(--color-ink-soft);line-height:1.7}
+.sum-price{font-size:15px;font-weight:700;color:var(--color-ink);white-space:nowrap}
+.sum-total{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:18px 0 6px;font-size:18px;font-weight:700;color:var(--color-ink)}
+.sum-total b{font-size:30px;font-weight:800}
+.submit{width:100%;min-height:52px;border-radius:999px;background:var(--color-yellow);color:var(--color-ink);font-size:15px;font-weight:800;border:0;display:inline-flex;align-items:center;justify-content:center;margin-top:14px}
+.submit:disabled{opacity:.7;cursor:not-allowed}
+.sum-note{margin:14px 0 0;font-size:13px;color:#8a827c;text-align:center}
+.back-link{display:inline-block;margin-top:14px;font-size:14px;font-weight:700;color:var(--color-olive)}
+.mobile-submit{display:none}
+@media (max-width:980px){.grid{grid-template-columns:1fr}.sum{position:static}.desktop-submit{display:none}.mobile-submit{display:block}}
+@media (max-width:700px){.c{padding:20px 16px 8px}h1{font-size:40px}.card,.sum{padding:20px}.card h2,.sum h2{font-size:26px}.sum-item{grid-template-columns:48px minmax(0,1fr);}.sum-price{grid-column:2}}
 </style>

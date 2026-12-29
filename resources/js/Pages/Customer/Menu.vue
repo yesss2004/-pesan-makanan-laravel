@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { computed } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
 import CustomerLayout from '../../Layouts/CustomerLayout.vue'

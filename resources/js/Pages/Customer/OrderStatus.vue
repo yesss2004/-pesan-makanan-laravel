@@ -1,11 +1,12 @@
 ﻿<script setup>
-import { computed } from 'vue'
-import { Head, Link, usePage } from '@inertiajs/vue3'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import CustomerLayout from '../../Layouts/CustomerLayout.vue'
 
 const props = defineProps({ order: Object })
 const page = usePage()
 const wa = computed(() => page.props.flash?.whatsapp_admin_url)
+let poll = null
 
 const steps = [
   { key: 'pending', label: 'Pesanan dibuat' },
@@ -15,126 +16,167 @@ const steps = [
   { key: 'completed', label: 'Selesai' },
 ]
 
+function rankOf(status) {
+  if (status === 'pending') return 0
+  if (status === 'cooking') return 2
+  if (status === 'ready') return 3
+  if (status === 'completed') return 4
+  if (status === 'cancelled') return -1
+  return 0
+}
 function stepState(key) {
   if (props.order.status === 'cancelled') return key === 'pending' ? 'done' : 'todo'
-  const cur = props.order.status
-  const rank = { pending: 0, cooking: 2, ready: 3, completed: 4 }
-  const keyRank = { pending: 0, accepted: 1, cooking: 2, ready: 3, completed: 4 }
-  const c = rank[cur] ?? 0
-  const k = keyRank[key]
-  if (cur === 'pending') {
-    if (k === 0) return 'now'
-    return 'todo'
-  }
-  if (cur === 'cooking') {
-    if (k <= 1) return 'done'
-    if (k === 2) return 'now'
-    return 'todo'
-  }
-  if (cur === 'ready') {
-    if (k <= 2) return 'done'
-    if (k === 3) return 'now'
-    return 'todo'
-  }
-  if (cur === 'completed') return 'done'
-  return k <= c ? 'done' : 'todo'
+  const cur = rankOf(props.order.status)
+  const k = { pending: 0, accepted: 1, cooking: 2, ready: 3, completed: 4 }[key]
+  if (props.order.status === 'pending') return k === 0 ? 'now' : 'todo'
+  if (props.order.status === 'cooking') return k <= 1 ? 'done' : (k === 2 ? 'now' : 'todo')
+  if (props.order.status === 'ready') return k <= 2 ? 'done' : (k === 3 ? 'now' : 'todo')
+  if (props.order.status === 'completed') return 'done'
+  return k <= cur ? 'done' : 'todo'
 }
+
+const title = computed(() => {
+  const s = props.order.status
+  if (s === 'pending') return 'Pesananmu sudah diterima'
+  if (s === 'cooking') return 'Pesananmu sedang disiapkan'
+  if (s === 'ready') return 'Pesananmu siap'
+  if (s === 'completed') return 'Pesananmu selesai'
+  if (s === 'cancelled') return 'Pesananmu dibatalkan'
+  return 'Status pesananmu'
+})
+
+const estimate = computed(() => {
+  const base = props.order.created_at ? new Date(props.order.created_at) : new Date()
+  const ready = new Date(base.getTime() + 15 * 60000)
+  return ready.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', '.')
+})
+const createdTime = computed(() => {
+  const base = props.order.created_at ? new Date(props.order.created_at) : null
+  return base ? base.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '-'
+})
 
 function rp(n){ return 'Rp ' + Number(n||0).toLocaleString('id-ID') }
-function resolveImage(image) {
-  if (!image) return null
-  if (/^https?:\/\//.test(image)) return image
-  if (/^(images\/|storage\/|\/)/.test(image)) return '/' + image.replace(/^\//, '')
-  return '/images/menus/' + image
+function itemLine(it){
+  const name = it.menu?.name || 'Menu'
+  return `${it.quantity} × ${name}`
 }
-const statusLabel = computed(() => ({
-  pending:'Menunggu konfirmasi', cooking:'Sedang disiapkan', ready:'Siap / diantar', completed:'Selesai', cancelled:'Dibatalkan'
-}[props.order.status] || props.order.status))
 
-const headline = computed(() => {
-  if (props.order.status === 'cancelled') return 'Pesanan dibatalkan'
-  if (props.order.status === 'completed') return 'Pesanan selesai'
-  if (props.order.status === 'ready') return 'Pesananmu siap'
-  if (props.order.status === 'cooking') return 'Pesananmu sedang disiapkan'
-  return 'Pesananmu sudah diterima'
+onMounted(() => {
+  if (['pending', 'cooking', 'ready'].includes(props.order.status)) {
+    poll = setInterval(() => {
+      router.reload({ only: ['order'], preserveScroll: true, preserveState: true })
+    }, 10000)
+  }
 })
-
-const subtext = computed(() => {
-  if (props.order.status === 'cancelled') return 'Pesanan ini dibatalkan. Hubungi toko jika butuh bantuan.'
-  if (props.order.status === 'completed') return 'Terima kasih sudah pesan di Dapur Cerita.'
-  return 'Simpan kode pesanan ini untuk cek status. Kamu bisa hubungi toko jika ada pertanyaan.'
-})
+onBeforeUnmount(() => { if (poll) clearInterval(poll) })
 </script>
 
 <template>
   <Head :title="`Pesanan ${order.order_code}`" />
   <CustomerLayout>
-    <main class="c">
-      <section class="hero">
+    <main class="s">
+      <div class="top">
         <div>
-          <p style="font-size:13px;font-weight:700">Pesanan {{ order.order_code }}</p>
-          <h1 aria-live="polite">{{ headline }}</h1>
-          <p style="font-size:15px">{{ subtext }}</p>
-          <a v-if="wa" :href="wa" target="_blank" rel="noopener" class="wa">Kirim detail ke WhatsApp Admin</a>
+          <p class="code">Pesanan {{ order.order_code }}</p>
+          <h1>{{ title }}</h1>
+          <p class="sub">Pesanan otomatis masuk ke dapur kami. Halaman ini diperbarui sendiri, tidak perlu dimuat ulang.</p>
         </div>
-        <div class="eta">
-          <span style="font-size:13px;font-weight:600">Total bayar</span>
-          <b>{{ rp(order.total_price) }}</b>
-          <span style="font-size:13px">{{ order.payment_method }} · {{ statusLabel }}</span>
+        <div class="eta" v-if="!['completed','cancelled'].includes(order.status)">
+          <span class="eta-label">Perkiraan siap</span>
+          <b class="eta-time">{{ estimate }}</b>
+          <span class="eta-note">± 15 menit lagi</span>
         </div>
-      </section>
+      </div>
 
-      <ol class="box track" style="list-style:none">
-        <li v-for="(s, idx) in steps" :key="s.key" class="st" :class="stepState(s.key)" :aria-current="stepState(s.key)==='now' ? 'step' : undefined">
-          <i>{{ stepState(s.key)==='done' ? '✓' : (idx + 1) }}</i>{{ s.label }}<small>{{ stepState(s.key)==='now' ? 'Sedang berlangsung' : stepState(s.key)==='done' ? 'Selesai' : 'Menunggu' }}</small>
-        </li>
-      </ol>
-
-      <div class="cols">
-        <div>
-          <div class="box">
-            <h2>Detail pemesan</h2>
-            <div class="m"><span>Nama</span><span>{{ order.customer_name }}</span></div>
-            <div class="m"><span>No. HP</span><span>{{ order.phone }}</span></div>
-            <div class="m"><span>Terima pesanan</span><span>{{ order.address_or_table }}</span></div>
-            <div class="m"><span>Pembayaran</span><span>{{ order.payment_method }}</span></div>
-            <div class="m"><span>Status</span><span>{{ statusLabel }}</span></div>
+      <div class="tracker card">
+        <div v-for="(st, idx) in steps" :key="st.key" class="step" :class="stepState(st.key)">
+          <div class="dot">
+            <span v-if="stepState(st.key) === 'done'">✓</span>
+            <span v-else-if="stepState(st.key) === 'now'" class="pulse"></span>
+            <span v-else class="ring"></span>
+          </div>
+          <div class="step-body">
+            <div class="step-label">{{ st.label }}</div>
+            <div class="step-time">
+              <span v-if="idx === 0">{{ createdTime }}</span>
+              <span v-else-if="stepState(st.key) === 'now'">Sedang berlangsung</span>
+              <span v-else-if="stepState(st.key) === 'done'">Selesai</span>
+              <span v-else>Menunggu</span>
+            </div>
           </div>
         </div>
+      </div>
 
-        <aside class="box">
+      <div class="grid">
+        <section class="card">
+          <h2>Detail pemesan</h2>
+          <div class="detail"><span class="k">Nama</span><span class="v">{{ order.customer_name }}</span></div>
+          <div class="detail"><span class="k">No. HP</span><span class="v">{{ order.phone }}</span></div>
+          <div class="detail"><span class="k">Terima pesanan</span><span class="v">{{ order.address_or_table }}</span></div>
+          <div class="detail"><span class="k">Pembayaran</span><span class="v">{{ order.payment_method }}{{ order.payment_method === 'COD' ? ', bayar saat diterima' : '' }}</span></div>
+        </section>
+
+        <section class="card">
           <h2>Pesananmu</h2>
-          <div v-for="it in order.items" :key="it.id" class="it">
-            <img v-if="resolveImage(it.menu?.image)" :src="resolveImage(it.menu?.image)" :alt="it.menu?.name || 'Menu'">
-            <div v-else class="ph">Foto</div>
-            <div><b>{{ it.quantity }} × {{ it.menu?.name || 'Menu' }}</b><small v-if="it.notes">{{ it.notes }}</small></div>
-            <b>{{ rp(it.price_at_time * it.quantity) }}</b>
+          <div class="items">
+            <div v-for="it in (order.items || [])" :key="it.id" class="item">
+              <div class="item-main">
+                <div class="item-name">{{ itemLine(it) }}</div>
+                <div v-if="it.notes" class="item-note">+ {{ it.notes }}</div>
+              </div>
+              <div class="item-price">{{ rp(it.price_at_time * it.quantity) }}</div>
+            </div>
           </div>
-          <div class="m" style="align-items:center;padding-top:16px"><span>Total</span><b style="font:800 30px/1.2 var(--font-display)">{{ rp(order.total_price) }}</b></div>
-          <div class="act">
-            <a href="https://wa.me/6285808749693" target="_blank" rel="noopener">Hubungi toko</a>
-            <Link class="main" href="/">Pesan lagi</Link>
+          <div class="total"><span>Total</span><b>{{ rp(order.total_price) }}</b></div>
+          <div class="actions">
+            <a v-if="wa" :href="wa" target="_blank" rel="noopener" class="btn-outline">Hubungi toko</a>
+            <Link href="/menu" class="btn-primary">Pesan lagi</Link>
           </div>
-        </aside>
+        </section>
       </div>
     </main>
   </CustomerLayout>
 </template>
 
 <style scoped>
-.c{width:1200px;max-width:calc(100% - 48px);margin:0 auto;padding:12px 0 72px}
-.box{background:var(--color-surface);border:1px solid var(--color-line);border-radius:24px;padding:28px}
-.hero{display:flex;justify-content:space-between;align-items:center;gap:24px;background:var(--color-yellow-soft);border-radius:24px;padding:32px;margin-bottom:20px}
-.hero h1{font:800 44px/1.15 var(--font-display);letter-spacing:-.035em;margin:6px 0;overflow-wrap:anywhere}
-.eta{text-align:right;white-space:nowrap;flex:none}.eta b{display:block;font:800 48px/1.1 var(--font-display);color:var(--color-olive-dark)}
-.track{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:20px;padding:28px 12px}
-.st{position:relative;text-align:center;font-size:14px;font-weight:600;padding:0 8px;min-width:0}.st:before{content:"";position:absolute;top:21px;right:50%;width:100%;height:4px;background:var(--color-line)}.st:first-child:before{display:none}.st i{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin:0 auto 12px;border-radius:50%;background:var(--color-surface);border:2px solid var(--color-line);font-style:normal}.st small{display:block;font-weight:400;font-size:12px;color:var(--color-ink-soft);margin-top:2px;overflow-wrap:anywhere}.st.done:before,.st.now:before{background:var(--color-olive)}.st.done i{background:var(--color-olive);border-color:var(--color-olive);color:var(--color-surface)}.st.now i{background:var(--color-yellow);border-color:var(--color-ink);box-shadow:0 0 0 6px var(--color-yellow-soft)}
-.cols{display:grid;grid-template-columns:1fr 420px;gap:20px;align-items:start}
-h2{font:800 22px/1.3 var(--font-display);margin-bottom:16px}
-.m{display:flex;justify-content:space-between;gap:16px;font-size:14px;padding:8px 0}.m span:first-child{color:var(--color-ink-soft);flex:none}.m span:last-child,.m b{text-align:right;overflow-wrap:anywhere}
-.it{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--color-line);font-size:14px}.it img,.ph{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#efe9e3}.ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:#a79d94}.it small{display:block;color:var(--color-ink-soft)}
-.act{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}.act a{flex:1;text-align:center;padding:15px;border-radius:999px;font-weight:700;font-size:14px;border:1.5px solid var(--color-ink);color:var(--color-ink);text-decoration:none;min-width:140px}.act a.main{background:var(--color-ink);color:var(--color-surface)}
-.wa{display:inline-block;margin-top:14px;padding:12px 18px;border-radius:999px;background:var(--color-olive);color:#fff;font-weight:700;font-size:14px}
-@media (max-width: 1000px){.cols{grid-template-columns:1fr}.track{grid-template-columns:1fr;gap:4px;padding:20px}.st{text-align:left;display:flex;gap:12px;align-items:flex-start;padding:8px 0}.st:before{display:none}.st i{margin:0;flex:none;width:40px;height:40px}}
-@media (max-width: 700px){.c{max-width:calc(100% - 32px);padding:8px 0 48px}.hero{flex-direction:column;align-items:flex-start;padding:24px 20px}.eta{text-align:left;white-space:normal}.eta b{font-size:38px}.hero h1{font-size:32px}.box{padding:20px;border-radius:20px}}
+.s{max-width:1200px;margin:0 auto;padding:28px 24px 10px;color:var(--color-ink)}
+.top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap}
+.code{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--color-olive);text-transform:uppercase}
+h1{font:800 52px/1.05 var(--font-display);letter-spacing:-.03em;margin:0 0 12px;max-width:760px}
+.sub{margin:0;font-size:15px;line-height:1.8;color:var(--color-ink-soft);max-width:720px}
+.eta{min-width:180px;padding:18px 20px;border-radius:18px;background:#fbf8f4;border:1px solid #efe6d8}
+.eta-label{display:block;font-size:12px;color:#8a827c;margin-bottom:6px}
+.eta-time{display:block;font:800 40px/1 var(--font-display);color:var(--color-ink);margin-bottom:6px}
+.eta-note{display:block;font-size:13px;color:var(--color-olive);font-weight:600}
+.card{background:#fff;border:1px solid var(--color-line);border-radius:22px;box-shadow:0 6px 20px rgba(74,55,40,.04)}
+.tracker{padding:24px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.step{min-width:0}
+.dot{width:34px;height:34px;border-radius:999px;background:#efe9e3;color:#8a827c;display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:12px;position:relative}
+.step.done .dot{background:#e8efe2;color:var(--color-olive)}
+.step.now .dot{background:var(--color-yellow);color:var(--color-ink)}
+.pulse{width:10px;height:10px;border-radius:999px;background:var(--color-ink);display:block}
+.ring{width:10px;height:10px;border-radius:999px;border:2px solid #cfc6bc;display:block}
+.step-label{font-size:14px;font-weight:700;color:var(--color-ink);margin-bottom:4px;line-height:1.4}
+.step-time{font-size:12px;color:var(--color-ink-soft);line-height:1.5}
+.step.todo .step-label{color:#9a928c}
+.grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:24px}
+.grid .card{padding:24px}
+h2{font:800 30px/1.15 var(--font-display);margin:0 0 18px;color:var(--color-ink)}
+.detail{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #f0ece8;font-size:14px}
+.detail:last-child{border-bottom:0}
+.k{color:#8a827c}
+.v{color:var(--color-ink);font-weight:600;text-align:right}
+.items{display:flex;flex-direction:column}
+.item{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #f0ece8}
+.item-name{font-size:15px;font-weight:700;color:var(--color-ink);margin-bottom:4px}
+.item-note{font-size:13px;color:var(--color-ink-soft)}
+.item-price{font-size:15px;font-weight:700;color:var(--color-ink);white-space:nowrap}
+.total{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding-top:18px;font-size:18px;font-weight:700}
+.total b{font-size:30px;font-weight:800}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.btn-outline,.btn-primary{min-height:48px;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.btn-outline{border:1.5px solid #ddd5cd;color:var(--color-ink);background:#fff}
+.btn-primary{background:var(--color-yellow);color:var(--color-ink);border:1.5px solid var(--color-yellow)}
+@media (max-width:980px){.grid{grid-template-columns:1fr}.tracker{grid-template-columns:1fr;gap:14px}.step{display:flex;gap:14px;align-items:flex-start}.dot{margin-bottom:0;flex:none}}
+@media (max-width:700px){.s{padding:20px 16px 8px}h1{font-size:40px}.grid .card,.tracker{padding:20px}.total b{font-size:26px}.actions{flex-direction:column}.btn-outline,.btn-primary{width:100%}}
 </style>
