@@ -15,19 +15,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Users
-        $admin = User::factory()->create([
-            'name' => 'Admin',
-            'email' => 'admin@example.com',
-            'password' => Hash::make('password'),
-        ]);
+        // Users (idempotent)
+        $admin = User::firstOrCreate(
+            ['email' => 'admin@example.com'],
+            ['name' => 'Admin', 'password' => Hash::make('password')]
+        );
         $admin->forceFill(['is_admin' => true])->save();
 
-        User::factory()->create([
-            'name' => 'User',
-            'email' => 'user@example.com',
-            'password' => Hash::make('password'),
-        ]);
+        User::firstOrCreate(
+            ['email' => 'user@example.com'],
+            ['name' => 'User', 'password' => Hash::make('password')]
+        );
 
         // Categories
         $categories = [
@@ -35,7 +33,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Minuman', 'slug' => 'minuman', 'created_at' => now(), 'updated_at' => now()],
             ['name' => 'Snack', 'slug' => 'snack', 'created_at' => now(), 'updated_at' => now()],
         ];
-        DB::table('categories')->insert($categories);
+        DB::table('categories')->insertOrIgnore($categories);
 
         $makananId = DB::table('categories')->where('slug', 'makanan')->value('id');
         $minumanId = DB::table('categories')->where('slug', 'minuman')->value('id');
@@ -104,9 +102,15 @@ class DatabaseSeeder extends Seeder
                 'updated_at' => now(),
             ],
         ];
-        DB::table('menus')->insert($menus);
+        if (DB::table('menus')->doesntExist()) {
+            DB::table('menus')->insert($menus);
+        }
 
         // Sample order
+        if (DB::table('orders')->exists()) {
+            return;
+        }
+
         $nasiGoreng = DB::table('menus')->where('name', 'Nasi Goreng Signature')->first();
         $esTeh = DB::table('menus')->where('name', 'Es Teh Leci')->first();
 
