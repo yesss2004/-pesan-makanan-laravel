@@ -20,7 +20,7 @@ function submit() {
     <main class="left">
       <div class="form-wrap">
         <div class="brand">
-          <img src="/images/menus/Logo.jpeg" alt="Logo Dapur Cerita" class="brand-logo">
+          <img src="/images/logo.jpeg" alt="Logo Dapur Cerita" class="brand-logo">
           <span class="brand-name">Dapur Cerita</span>
         </div>
 

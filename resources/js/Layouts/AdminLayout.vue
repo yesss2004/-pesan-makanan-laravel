@@ -45,7 +45,7 @@ function doSearch(e) {
   <div class="shell">
     <aside class="as" :data-active="active">
       <Link class="brand" href="/">
-        <img src="/images/menus/Logo.jpeg" alt="Logo Dapur Cerita">
+        <img src="/images/logo.jpeg" alt="Logo Dapur Cerita">
         <b>Dapur Cerita</b>
       </Link>
       <form class="find" @submit.prevent="doSearch">

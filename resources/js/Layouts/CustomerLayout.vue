@@ -38,7 +38,7 @@ watch(() => flash.value.success, (val) => {
 
     <header class="shop-bar">
       <Link href="/" class="shop-brand">
-        <img src="/images/menus/Logo.jpeg" alt="Logo Dapur Cerita">
+        <img src="/images/logo.jpeg" alt="Logo Dapur Cerita">
         <b>Dapur Cerita</b>
       </Link>
       <nav class="shop-nav">
@@ -86,7 +86,7 @@ watch(() => flash.value.success, (val) => {
       </div>
       <div class="cols">
         <div class="br">
-          <div class="lg"><img src="/images/menus/Logo.jpeg" alt="Logo Dapur Cerita"><span><b style="font:800 28px/1.2 var(--font-display);letter-spacing:-.045em">Dapur Cerita</b></span></div>
+          <div class="lg"><img src="/images/logo.jpeg" alt="Logo Dapur Cerita"><span><b style="font:800 28px/1.2 var(--font-display);letter-spacing:-.045em">Dapur Cerita</b></span></div>
           <p>Jajanan kekinian: risol, dimsum, dan chikuwa yang dibuat segar.</p>
         </div>
         <div>
