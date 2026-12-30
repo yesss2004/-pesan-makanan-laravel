@@ -46,7 +46,7 @@ function submitModal() {
 }
 
 const badgeByName = {
-  'risol mayo': 'Mayo lumer!',
+  'risol mayo': '#1 Favorit',
   'risol ayam': 'Isi ayam',
   'dimsum': 'Kukus hangat',
   'chikuwa': 'Teman santai',
@@ -66,7 +66,7 @@ const items = computed(() => (props.menus || []).map((menu, index) => {
     category_name: menu.category?.name || 'Menu',
     category_slug: menu.category?.slug || '',
     tone: tones[index % 4],
-    sold: menu.is_available ? 'Siap dipesan' : 'Habis',
+    sold: menu.is_available ? (31 + (Number(menu.id || index + 1) * 7) % 40) + ' terjual' : 'Habis',
   }
 }))
 
