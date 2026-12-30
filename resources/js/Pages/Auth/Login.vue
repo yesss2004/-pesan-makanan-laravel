@@ -62,8 +62,7 @@ function submit() {
           </div>
         </div>
 
-        <p class="back">Admin? <Link href="/admin/login" class="back-link">Masuk sebagai admin</Link></p>
-        <p class="back" style="margin-top:8px"><Link href="/" class="back-link">Kembali ke beranda</Link></p>
+        <p class="back"><Link href="/" class="back-link">Kembali ke beranda</Link></p>
       </div>
     </main>
 
