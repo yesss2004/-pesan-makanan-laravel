@@ -16,6 +16,7 @@ const modalOpen = ref(false)
 const modalMode = ref('cart')
 const selected = ref(null)
 const qty = ref(1)
+const loading = ref(false)
 const addons = ref([
   { name: 'Saus sambal', price: 2000, checked: false },
   { name: 'Saus mayo', price: 3000, checked: false },
@@ -30,19 +31,39 @@ function openModal(item, mode) {
   selected.value = item
   modalMode.value = mode
   qty.value = 1
+  loading.value = false
   addons.value = addons.value.map(a => ({ ...a, checked: false }))
   modalOpen.value = true
 }
-function closeModal(){ modalOpen.value = false; selected.value = null }
+function closeModal(){ if (loading.value) return; modalOpen.value = false; selected.value = null }
 function inc(){ if (qty.value < 99) qty.value++ }
 function dec(){ if (qty.value > 1) qty.value-- }
 function submitModal() {
-  if (!selected.value) return
+  if (!selected.value || loading.value) return
+  loading.value = true
   if (modalMode.value === 'buy') {
-    router.get('/checkout', { menu: selected.value.id, qty: qty.value, extra: extraPrice.value, notes: notesText.value || undefined })
+    router.get('/checkout', {
+      menu: selected.value.id,
+      qty: qty.value,
+      extra: extraPrice.value,
+      notes: notesText.value || undefined,
+    }, {
+      onError: () => { loading.value = false },
+      onFinish: () => { loading.value = false },
+    })
     return
   }
-  router.post(`/cart/add/${selected.value.id}`, { quantity: qty.value, extra_price: extraPrice.value, notes: notesText.value || null, stay: true }, { preserveScroll: true, onSuccess: () => closeModal() })
+  router.post(`/cart/add/${selected.value.id}`, {
+    quantity: qty.value,
+    extra_price: extraPrice.value,
+    notes: notesText.value || null,
+    stay: true,
+  }, {
+    preserveScroll: true,
+    onSuccess: () => closeModal(),
+    onError: () => { loading.value = false },
+    onFinish: () => { loading.value = false },
+  })
 }
 
 const badgeByName = {
@@ -222,8 +243,9 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
             <span class="qty-num">{{ qty }}</span>
             <button type="button" class="qty-btn" @click="inc" aria-label="Tambah">+</button>
           </div>
-          <button type="button" class="modal-submit" @click="submitModal">
-            <span v-if="modalMode === 'cart'">Masukkan ke Keranjang</span>
+          <button type="button" class="modal-submit" :disabled="loading" @click="submitModal">
+            <span v-if="loading">Memproses...</span>
+            <span v-else-if="modalMode === 'cart'">Masukkan ke Keranjang</span>
             <span v-else>Lanjut ke Pembayaran →</span>
             <span class="modal-total">Rp {{ Number(modalTotal).toLocaleString('id-ID') }}</span>
           </button>
@@ -335,6 +357,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
 .qty-btn{width:40px;height:40px;border-radius:12px;border:1.5px solid #ddd5cd;background:#fff;color:var(--color-ink);font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .qty-num{min-width:18px;text-align:center;font-size:18px;font-weight:700;color:var(--color-ink)}
 .modal-submit{margin-left:auto;min-height:52px;padding:14px 24px;border-radius:999px;border:0;background:var(--color-yellow);color:var(--color-ink);font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:18px;cursor:pointer}
+.modal-submit:disabled{opacity:.7;cursor:not-allowed}
 .modal-total{font-weight:800}
 @media (max-width:700px){.modal-head,.modal-body,.modal-foot{padding-left:18px;padding-right:18px}.modal-head h2{font-size:30px}.modal-submit{width:100%;margin-left:0;justify-content:space-between}}
 </style>

@@ -10,6 +10,7 @@ const props = defineProps({
 const menu = computed(() => props.menu || {})
 const qty = ref(1)
 const mode = ref(null) // 'cart' | 'buy'
+const loading = ref(false)
 const addons = ref([
   { name: 'Saus sambal', price: 2000, checked: false },
   { name: 'Saus mayo', price: 3000, checked: false },
@@ -42,20 +43,25 @@ function open(modeName) {
   if (!available.value) return
   mode.value = modeName
   qty.value = 1
+  loading.value = false
   addons.value = addons.value.map(a => ({ ...a, checked: false }))
 }
-function close() { mode.value = null }
+function close() { if (loading.value) return; mode.value = null }
 function inc() { if (qty.value < 99) qty.value++ }
 function dec() { if (qty.value > 1) qty.value-- }
 
 function submitModal() {
-  if (!available.value) return
+  if (!available.value || loading.value) return
+  loading.value = true
   if (mode.value === 'buy') {
     router.get('/checkout', {
       menu: menu.value.id,
       qty: qty.value,
       extra: extraPrice.value,
       notes: notesText.value || undefined,
+    }, {
+      onError: () => { loading.value = false },
+      onFinish: () => { loading.value = false },
     })
     return
   }
@@ -67,6 +73,8 @@ function submitModal() {
   }, {
     preserveScroll: true,
     onSuccess: () => { close() },
+    onError: () => { loading.value = false },
+    onFinish: () => { loading.value = false },
   })
 }
 </script>
@@ -137,8 +145,9 @@ function submitModal() {
             <span class="qty-num">{{ qty }}</span>
             <button type="button" class="qty-btn" @click="inc" aria-label="Tambah">+</button>
           </div>
-          <button type="button" class="modal-submit" @click="submitModal">
-            <span v-if="mode === 'cart'">Masukkan ke Keranjang</span>
+          <button type="button" class="modal-submit" :disabled="loading" @click="submitModal">
+            <span v-if="loading">Memproses...</span>
+            <span v-else-if="mode === 'cart'">Masukkan ke Keranjang</span>
             <span v-else>Lanjut ke Pembayaran →</span>
             <span class="modal-total">{{ rp(modalTotal) }}</span>
           </button>
@@ -201,6 +210,7 @@ function submitModal() {
 .qty-num{min-width:18px;text-align:center;font-size:18px;font-weight:700;color:var(--color-ink)}
 .modal-submit{margin-left:auto;min-height:52px;padding:14px 24px;border-radius:999px;border:0;background:var(--color-yellow);color:var(--color-ink);font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:18px}
 .modal-submit:hover{filter:brightness(.98)}
+.modal-submit:disabled{opacity:.7;cursor:not-allowed}
 .modal-total{font-weight:800}
 
 @media (max-width:980px){.pd-grid{grid-template-columns:1fr;gap:24px}.pd-media,.pd-media img,.pd-ph{min-height:340px}}
