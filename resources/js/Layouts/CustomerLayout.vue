@@ -46,7 +46,7 @@ watch(() => flash.value.success, (val) => {
         <Link href="/menu" :class="{ active: current.startsWith('/menu') }">Menu</Link>
         <Link href="/checkout" :class="{ active: current.startsWith('/checkout') }">Checkout</Link>
         <Link v-if="user && !user.is_admin" href="/my-orders" :class="{ active: current.startsWith('/my-orders') }">Pesanan Saya</Link>
-        <a v-if="user && user.is_admin" href="/admin">Admin</a>
+        <Link v-if="user && user.is_admin" href="/admin/dashboard">Admin</Link>
         <Link v-if="!user" href="/login" :class="{ active: current.startsWith('/login') }">Login</Link>
         <Link v-else href="/logout" method="post" as="button" class="shop-nav-link">Logout</Link>
       </nav>

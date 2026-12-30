@@ -1,6 +1,10 @@
 {
-  "_AdminLayout-6z5leZNj.js": {
-    "file": "assets/AdminLayout-6z5leZNj.js",
+  "_AdminLayout-C-Hf0clh.css": {
+    "file": "assets/AdminLayout-C-Hf0clh.css",
+    "src": "_AdminLayout-C-Hf0clh.css"
+  },
+  "_AdminLayout-uaW_a3XO.js": {
+    "file": "assets/AdminLayout-uaW_a3XO.js",
     "name": "AdminLayout",
     "imports": [
       "resources/js/app.js"
@@ -9,12 +13,8 @@
       "assets/AdminLayout-C-Hf0clh.css"
     ]
   },
-  "_AdminLayout-C-Hf0clh.css": {
-    "file": "assets/AdminLayout-C-Hf0clh.css",
-    "src": "_AdminLayout-C-Hf0clh.css"
-  },
-  "_CustomerLayout-Cr3uFUvb.js": {
-    "file": "assets/CustomerLayout-Cr3uFUvb.js",
+  "_CustomerLayout-LPUU9FFV.js": {
+    "file": "assets/CustomerLayout-LPUU9FFV.js",
     "name": "CustomerLayout",
     "imports": [
       "resources/js/app.js"
@@ -34,13 +34,13 @@
     ]
   },
   "resources/js/Pages/Admin/Dashboard.vue": {
-    "file": "assets/Dashboard-BEl4urSu.js",
+    "file": "assets/Dashboard-Dsom04Jw.js",
     "name": "Dashboard",
     "src": "resources/js/Pages/Admin/Dashboard.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_AdminLayout-6z5leZNj.js",
+      "_AdminLayout-uaW_a3XO.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
@@ -49,13 +49,13 @@
     ]
   },
   "resources/js/Pages/Admin/Finance/Index.vue": {
-    "file": "assets/Index-Dm2bvpmJ.js",
+    "file": "assets/Index-CmbmhSNn.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Finance/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_AdminLayout-6z5leZNj.js",
+      "_AdminLayout-uaW_a3XO.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
@@ -64,7 +64,7 @@
     ]
   },
   "resources/js/Pages/Admin/Login.vue": {
-    "file": "assets/Login-3Q9CiYRn.js",
+    "file": "assets/Login-Dja8taBd.js",
     "name": "Login",
     "src": "resources/js/Pages/Admin/Login.vue",
     "isDynamicEntry": true,
@@ -78,13 +78,13 @@
     ]
   },
   "resources/js/Pages/Admin/Menus/Index.vue": {
-    "file": "assets/Index-CaQho4U2.js",
+    "file": "assets/Index-BbwlU6Aq.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Menus/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_AdminLayout-6z5leZNj.js",
+      "_AdminLayout-uaW_a3XO.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
@@ -93,13 +93,13 @@
     ]
   },
   "resources/js/Pages/Admin/Orders/Index.vue": {
-    "file": "assets/Index-D7QTNvqg.js",
+    "file": "assets/Index-C_zMQGMG.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Orders/Index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_AdminLayout-6z5leZNj.js",
+      "_AdminLayout-uaW_a3XO.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
@@ -108,7 +108,7 @@
     ]
   },
   "resources/js/Pages/Auth/Login.vue": {
-    "file": "assets/Login-D2P9dWn-.js",
+    "file": "assets/Login-DN-0tBNL.js",
     "name": "Login",
     "src": "resources/js/Pages/Auth/Login.vue",
     "isDynamicEntry": true,
@@ -122,13 +122,13 @@
     ]
   },
   "resources/js/Pages/Customer/Cart.vue": {
-    "file": "assets/Cart-CM2aQ6Fs.js",
+    "file": "assets/Cart-CZCbU5Tn.js",
     "name": "Cart",
     "src": "resources/js/Pages/Customer/Cart.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_CustomerLayout-Cr3uFUvb.js",
+      "_CustomerLayout-LPUU9FFV.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
@@ -137,13 +137,13 @@
     ]
   },
   "resources/js/Pages/Customer/Checkout.vue": {
-    "file": "assets/Checkout-uUEzRSlc.js",
+    "file": "assets/Checkout-CawPtCLn.js",
     "name": "Checkout",
     "src": "resources/js/Pages/Customer/Checkout.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_CustomerLayout-Cr3uFUvb.js",
+      "_CustomerLayout-LPUU9FFV.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
@@ -152,13 +152,13 @@
     ]
   },
   "resources/js/Pages/Customer/Home.vue": {
-    "file": "assets/Home-BLD1T5GJ.js",
+    "file": "assets/Home-TbZiMQoe.js",
     "name": "Home",
     "src": "resources/js/Pages/Customer/Home.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_CustomerLayout-Cr3uFUvb.js",
+      "_CustomerLayout-LPUU9FFV.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
@@ -167,13 +167,13 @@
     ]
   },
   "resources/js/Pages/Customer/Menu.vue": {
-    "file": "assets/Menu-eTV9tt5g.js",
+    "file": "assets/Menu-CwIQxtfA.js",
     "name": "Menu",
     "src": "resources/js/Pages/Customer/Menu.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_CustomerLayout-Cr3uFUvb.js",
+      "_CustomerLayout-LPUU9FFV.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
@@ -182,13 +182,13 @@
     ]
   },
   "resources/js/Pages/Customer/OrderStatus.vue": {
-    "file": "assets/OrderStatus-C3JgL3h5.js",
+    "file": "assets/OrderStatus-KwbU-SqC.js",
     "name": "OrderStatus",
     "src": "resources/js/Pages/Customer/OrderStatus.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_CustomerLayout-Cr3uFUvb.js",
+      "_CustomerLayout-LPUU9FFV.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
@@ -197,13 +197,13 @@
     ]
   },
   "resources/js/Pages/Customer/ProductDetail.vue": {
-    "file": "assets/ProductDetail-C2r9xBRW.js",
+    "file": "assets/ProductDetail-B-0mOyAm.js",
     "name": "ProductDetail",
     "src": "resources/js/Pages/Customer/ProductDetail.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_CustomerLayout-Cr3uFUvb.js",
+      "_CustomerLayout-LPUU9FFV.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
@@ -212,7 +212,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-ge0D8kKF.js",
+    "file": "assets/app-Dl3tY3on.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
